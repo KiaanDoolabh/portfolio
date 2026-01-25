@@ -1,0 +1,16 @@
+The quick brown fox jumps over the lazy dog.
+The quick brown fox is fast.
+Warning: Disk space low on drive C.
+Error: Failed to connect to server.
+Info: Update completed successfully.
+
+User Report:
+Name    Age     Email
+Alice   28      alice@example.com
+Bob     34      bob@example.com
+Carol   22      carol@example.com
+
+This document contains several lines of text.
+Some lines may contain the word "error" or "warning".
+The word 'fox' appears multiple times.
+Replace all mentions of 'fox' with 'cat' for testing substitution.
