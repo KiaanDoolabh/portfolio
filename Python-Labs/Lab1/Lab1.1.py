@@ -1,0 +1,8 @@
+print("You Are Trying to Reach Medical Assistance")
+user_name = input("Please Enter Your Name: ")
+user_contact = input("Please enter an email: ")
+user_reason = input("Please enter your reason for contacting: ")
+print("Your Information: ")
+print(user_name)
+print(user_contact)
+print(user_reason)
