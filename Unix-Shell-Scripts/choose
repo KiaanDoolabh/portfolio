@@ -1,0 +1,19 @@
+#!/bin/bash
+# This program was written by: (your name)
+# program will determine in the day of week and give a
+# message depending on what day of the week it is.
+day=`date | cut -c1-3` # notice the back quotes
+echo "Today is $day"
+case "$day" in
+Mon)
+echo -e "Monday is the Start of the week \c"
+echo " back to work" ;;
+Tue | Wed | Thu)
+echo -e "This is the middle of the week\c"
+echo " keep grinding " ;;
+Fri)
+echo "Yea, Friday at last, let’s have some nice food with
+friends and family" ;;
+Sat | Sun)
+echo "The Weekend is here time to sleep in" ;;
+esac

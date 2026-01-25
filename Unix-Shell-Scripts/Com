@@ -1,0 +1,3 @@
+#! /bin/bash
+computer="Sun Microsystems"
+echo $computer

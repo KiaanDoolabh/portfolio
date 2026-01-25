@@ -1,0 +1,5 @@
+#!/bin/bash
+
+fruits=(apple banana cherry)
+echo "${#fruits[@]}"
+for fruit in "${fruits[@]}"; do echo "$fruit"; done

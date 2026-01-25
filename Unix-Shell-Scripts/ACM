@@ -1,0 +1,8 @@
+#! /bin/bash
+echo "The name of the shell script is:" $0
+echo "The ACM Company has Departmental Totals"
+echo "for the Month of" $1
+echo "Accounting: " $2
+echo "Production: " $3
+echo "Research: " $4
+echo "Total is: " $5

@@ -1,0 +1,25 @@
+#!/bin/bash
+# This script is written by: (your name goes here)
+# This program will allow user to read in the number of
+# hours a student has completed. It will then figure out
+# what classification a student is.
+echo "What is your first name"
+read first
+echo "How many hours have you completed?"
+read number
+if (( $number >= 1 && $number <= 27 ))
+then
+echo "$first, you have $number hours."
+echo "You are a Freshman."
+elif (( $number > 27 && $number <= 60 ))
+then
+echo "$first, you have $number hours."
+echo "You are a Sophomore."
+elif (( $number > 60 && $number <= 89 ))
+then
+echo "$first, you have $number hours."
+echo "You are a Junior."
+else
+echo "$first, you have $number hours."
+echo "You are a Senior."
+fi

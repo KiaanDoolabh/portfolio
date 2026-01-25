@@ -1,0 +1,10 @@
+#! /bin/bash
+echo Today is
+date
+echo
+echo The directory that I am in is:
+pwd
+echo
+echo The number of people on the system now is
+who | wc -l
+echo

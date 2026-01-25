@@ -1,0 +1,3 @@
+#! /bin/bash
+echo "command $0 has $# arguments"
+echo "they are $*"

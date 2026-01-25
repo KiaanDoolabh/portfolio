@@ -1,0 +1,4 @@
+#!/bin/bash
+
+echo "Advanced Linux Exam" > output.txt
+chmod 0644 output.txt
