@@ -48,5 +48,11 @@ Kiaan Doolabh · kiaandoolabh@gmail.com · [github.com/KiaanDoolabh](https://git
 | [Connect Four](Python-Labs/Lab2) | Intro Python | Python | Object-oriented console game with a CPU opponent |
 | [C/C++ Labs](C-Cpp-Labs) · [Java Labs](Java-Labs) · [Python Lab 1](Python-Labs/Lab1) | Intro programming | C, C++, Java, Python | Introductory programming labs |
 
+## Personal projects
+
+| Project | Tools | Summary | Repo |
+|---|---|---|---|
+| Horae: Prayer Companion PWA | JavaScript, Supabase, Deno, Web Push | Installable app that works offline, syncs across devices through Supabase, and sends scheduled push notifications from a server function. [Live demo](https://kiaandoolabh.github.io/horae-prayer-app/) | [↗](https://github.com/KiaanDoolabh/horae-prayer-app) |
+
 ---
 Team projects credit every teammate in their own README. See [AI-DISCLAIMER.md](AI-DISCLAIMER.md) for how AI tools were used.
