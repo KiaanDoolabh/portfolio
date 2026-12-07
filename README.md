@@ -32,5 +32,7 @@ Coursework from my B.S. in Computer Engineering at Oklahoma State University (20
 | [pcb-designs](https://github.com/KiaanDoolabh/pcb-designs) | KiCad boards: a ±regulated DC power supply and a GPS/IMU data-logger PCB |
 | [cellular-automaton](https://github.com/KiaanDoolabh/cellular-automaton) | Team project: a cellular automaton with interchangeable rule sets (Conway, HighLife, Seeds, Day & Night) |
 | [custom-object-detection](https://github.com/KiaanDoolabh/custom-object-detection) | Team project: YOLO detector for Daleks and lightsabers with Jenkins CI. I built the lightsaber dataset pipeline. |
+| [godot-maze-game](https://github.com/KiaanDoolabh/godot-maze-game) | Team project: Godot 4 maze game. I built the collectibles system. |
+| [gps-imu-data-logger](https://github.com/KiaanDoolabh/gps-imu-data-logger) | Team project: Pico 2 GPS/IMU logger firmware and GUI. I did the PCB layout. |
 
 See [AI-DISCLAIMER.md](AI-DISCLAIMER.md) for how AI tools were used here.
