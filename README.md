@@ -1,6 +1,6 @@
-# School Projects
+# Kiaan Doolabh: Engineering Portfolio
 
-All of my coursework from the B.S. in Computer Engineering at **Oklahoma State University** (2023–2027) is in this repository, one folder per project. Several of the larger projects also have a standalone repository; those are linked in the last column.
+All of my coursework from the B.S. in Computer Engineering at **Oklahoma State University** (2023–2027), plus my personal projects, is in this repository, one folder per project. Several of the larger projects also have a standalone repository; those are linked in the last column.
 
 Kiaan Doolabh · kiaandoolabh@gmail.com · [github.com/KiaanDoolabh](https://github.com/KiaanDoolabh)
 
