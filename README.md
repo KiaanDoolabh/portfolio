@@ -10,6 +10,7 @@ Kiaan Doolabh · kiaandoolabh@gmail.com · [github.com/KiaanDoolabh](https://git
 |---|---|---|---|---|
 | [5-Stage Pipelined RISC-V CPU](RISC-V-Pipelined-CPU) | ECEN 4243 | SystemVerilog, ModelSim, Design Compiler | RV32I pipeline with forwarding, load-use stalls and branch flushing. Reaches 300 MHz in Sky90 synthesis, 1.5× the single-cycle core. | [↗](https://github.com/KiaanDoolabh/riscv-pipelined-cpu) |
 | [Single-Cycle RISC-V CPU](RISC-V-Single-Cycle-CPU) | ECEN 4243 | SystemVerilog, RISC-V GCC, Vivado | Runs every RV32I instruction; checked register by register against hand-computed values | [↗](https://github.com/KiaanDoolabh/riscv-single-cycle-cpu) |
+| [Transistor-Level 4-Bit ALU](Transistor-Level-ALU) | ECEN 4303 | Cadence Virtuoso, Spectre, TSMC 16 nm | Clocked add/subtract/multiply ALU built from my own transistor-level cells. Meets a 1 GHz clock at 0.8 V; all 21 test vectors pass | — |
 | [FPGA Automotive Tail Light FSM](FPGA-Based%20Automotive%20Tail%20Light%20FSM) | Digital Logic Design | SystemVerilog, Vivado | 10-state Moore FSM with a clock divider, running on a Zynq-7000 board | — |
 | [FPGA Game of Life](FPGA-Game-of-Life) | Digital Logic Design | SystemVerilog | Final project (unfinished). My part: LFSR seed generator and testbench | [↗](https://github.com/KiaanDoolabh/fpga-game-of-life) |
 
