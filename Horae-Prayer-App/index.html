@@ -1,0 +1,3734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no" />
+<meta name="theme-color" content="#1a1612" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Horae" />
+<title>Horae — A Prayer Companion</title>
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f5f0e6;
+    --paper-deep: #ede5d3;
+    --ink: #1a1612;
+    --ink-soft: #3d342a;
+    --ink-faint: #6b5d4a;
+    --accent: #8b2e2e;
+    --accent-soft: #a84646;
+    --gold: #b8893a;
+    --rule: #d4c8ae;
+    --shadow: 0 1px 0 rgba(26,22,18,0.06), 0 10px 30px -15px rgba(26,22,18,0.25);
+    --serif-display: 'Fraunces', 'Cormorant Garamond', Georgia, serif;
+    --serif-body: 'Cormorant Garamond', Georgia, serif;
+    --mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+  [data-theme="dark"] {
+    --paper: #1a1612;
+    --paper-deep: #14100c;
+    --ink: #e8dcc4;
+    --ink-soft: #c8b99a;
+    --ink-faint: #8a7b62;
+    --accent: #c97171;
+    --accent-soft: #d88686;
+    --gold: #d4a858;
+    --rule: #2e2821;
+    --shadow: 0 1px 0 rgba(0,0,0,0.3), 0 10px 30px -15px rgba(0,0,0,0.6);
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--serif-body);
+    font-size: 18px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior-y: none;
+  }
+  body {
+    background-image:
+      radial-gradient(circle at 20% 10%, rgba(184,137,58,0.05), transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(139,46,46,0.04), transparent 50%);
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  body::before {
+    content: "";
+    position: fixed; inset: 0;
+    pointer-events: none;
+    opacity: 0.35;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.08 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    z-index: 1;
+  }
+  [data-theme="dark"] body::before { mix-blend-mode: screen; opacity: 0.15; }
+
+  .app {
+    max-width: 540px;
+    margin: 0 auto;
+    padding: max(env(safe-area-inset-top), 24px) 22px 110px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .masthead { text-align: center; padding: 8px 0 20px; border-bottom: 1px solid var(--rule); margin-bottom: 24px; position: relative; }
+  .masthead .kicker { font-family: var(--mono); font-size: 10px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; }
+  .masthead h1 { font-family: var(--serif-display); font-weight: 400; font-size: 42px; font-style: italic; margin: 0; letter-spacing: -0.02em; line-height: 1; }
+  .masthead h1::first-letter { color: var(--accent); }
+  .masthead .date { font-size: 14px; color: var(--ink-faint); margin-top: 8px; font-style: italic; }
+  .theme-toggle {
+    position: absolute; right: 0; top: 8px;
+    background: none; border: 1px solid var(--rule);
+    border-radius: 50%; width: 34px; height: 34px;
+    color: var(--ink-soft); font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
+  }
+
+  h2.section-title { font-family: var(--serif-display); font-weight: 500; font-size: 22px; margin: 32px 0 4px; letter-spacing: -0.01em; }
+  .section-sub { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 14px; }
+
+  .card { background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 3px; padding: 18px 20px; margin-bottom: 14px; box-shadow: var(--shadow); position: relative; }
+
+  .acts-grid { display: grid; gap: 12px; }
+  .acts-item {
+    display: grid; grid-template-columns: 42px 1fr auto; align-items: center; gap: 14px;
+    padding: 14px 16px; background: var(--paper-deep); border: 1px solid var(--rule);
+    border-radius: 3px; cursor: pointer; transition: transform 0.2s, border-color 0.2s;
+  }
+  .acts-item:active { transform: scale(0.98); }
+  .acts-item.done { opacity: 0.55; }
+  .acts-item .letter { font-family: var(--serif-display); font-size: 32px; font-style: italic; color: var(--accent); line-height: 1; text-align: center; }
+  .acts-item .name { font-family: var(--serif-display); font-size: 18px; font-weight: 500; margin: 0; }
+  .acts-item .desc { font-size: 13px; color: var(--ink-faint); font-style: italic; margin-top: 2px; }
+  .acts-item .check { width: 22px; height: 22px; border: 1px solid var(--ink-faint); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; color: var(--accent); }
+  .acts-item.done .check::before { content: "✓"; }
+
+  .focus-card { text-align: center; padding: 24px 20px; background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 3px; margin-bottom: 14px; position: relative; }
+  .focus-card::before, .focus-card::after { content: "❧"; position: absolute; color: var(--gold); font-size: 14px; top: 10px; }
+  .focus-card::before { left: 16px; }
+  .focus-card::after { right: 16px; transform: scaleX(-1); }
+  .focus-card .label { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); }
+  .focus-card .theme { font-family: var(--serif-display); font-size: 28px; font-style: italic; color: var(--ink); margin: 6px 0 4px; }
+  .focus-card .verse { font-size: 15px; color: var(--ink-soft); font-style: italic; line-height: 1.4; }
+  .focus-card .ref { font-family: var(--mono); font-size: 10px; color: var(--ink-faint); margin-top: 6px; letter-spacing: 0.1em; }
+
+  .list-item { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 3px; margin-bottom: 10px; position: relative; }
+  .list-item .initial { width: 38px; height: 38px; border-radius: 50%; background: var(--paper); border: 1px solid var(--gold); display: flex; align-items: center; justify-content: center; font-family: var(--serif-display); font-size: 18px; font-style: italic; color: var(--accent); flex-shrink: 0; }
+  .list-item .body { flex: 1; min-width: 0; }
+  .list-item .title { font-family: var(--serif-display); font-size: 18px; font-weight: 500; margin: 0 0 2px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .list-item .meta { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; color: var(--ink-faint); text-transform: uppercase; font-weight: normal; flex-shrink: 0; }
+  .list-item .note { font-size: 14px; color: var(--ink-soft); font-style: italic; line-height: 1.4; }
+  .list-item .tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+  .tag { font-family: var(--mono); font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; padding: 2px 7px; border: 1px solid var(--rule); border-radius: 2px; color: var(--ink-faint); }
+  .tag.answered { color: var(--gold); border-color: var(--gold); }
+  .tag.urgent { color: var(--accent); border-color: var(--accent); }
+  .list-item.answered { opacity: 0.6; }
+  .list-item.answered .title { text-decoration: line-through; text-decoration-color: var(--gold); }
+
+  .actions { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+  .action-btn { font-family: var(--mono); font-size: 9px; letter-spacing: 0.1em; text-transform: uppercase; background: none; border: 1px solid var(--rule); color: var(--ink-faint); padding: 4px 8px; border-radius: 2px; cursor: pointer; }
+  .action-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  .scripture-card { background: var(--paper-deep); border: 1px solid var(--rule); border-left: 3px solid var(--gold); padding: 20px 22px; margin-bottom: 12px; border-radius: 2px; }
+  .scripture-card .text { font-family: var(--serif-display); font-size: 17px; line-height: 1.5; font-style: italic; color: var(--ink); }
+  .scripture-card .ref { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); margin-top: 10px; text-align: right; }
+
+  .world-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 3px; margin-bottom: 10px; }
+  .world-item .day { font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); width: 44px; flex-shrink: 0; }
+  .world-item .region { font-family: var(--serif-display); font-size: 17px; font-weight: 500; }
+  .world-item.today { border-color: var(--accent); background: var(--paper); }
+  .world-item.today .day { color: var(--accent); }
+
+  .add-btn { display: block; width: 100%; padding: 12px; background: transparent; border: 1px dashed var(--rule); color: var(--ink-faint); font-family: var(--serif-display); font-size: 15px; font-style: italic; border-radius: 3px; cursor: pointer; margin-top: 4px; }
+  .add-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  .modal-backdrop { position: fixed; inset: 0; background: rgba(26,22,18,0.5); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); display: none; align-items: flex-end; justify-content: center; z-index: 100; padding: 0; }
+  .modal-backdrop.open { display: flex; }
+  .modal { background: var(--paper); border: 1px solid var(--rule); border-bottom: none; border-radius: 12px 12px 0 0; padding: 24px 22px max(24px, env(safe-area-inset-bottom)); width: 100%; max-width: 540px; max-height: 85vh; overflow-y: auto; animation: slideUp 0.3s ease-out; }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  .modal h3 { font-family: var(--serif-display); font-size: 24px; font-weight: 500; margin: 0 0 4px; font-style: italic; }
+  .modal .sub { font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 20px; }
+  .modal label { display: block; font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); margin-bottom: 6px; margin-top: 14px; }
+  .modal input, .modal textarea, .modal select { width: 100%; background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 3px; padding: 12px 14px; font-family: var(--serif-body); font-size: 17px; color: var(--ink); outline: none; }
+  .modal input[type="time"] { font-family: var(--mono); font-size: 18px; }
+  .modal input:focus, .modal textarea:focus, .modal select:focus { border-color: var(--accent); }
+  .modal textarea { min-height: 80px; resize: vertical; font-style: italic; }
+  .modal-actions { display: flex; gap: 10px; margin-top: 24px; }
+  .btn { flex: 1; padding: 13px; border-radius: 3px; font-family: var(--mono); font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; border: 1px solid var(--rule); background: transparent; color: var(--ink-soft); }
+  .btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  [data-theme="dark"] .btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+
+  .tabbar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--paper); border-top: 1px solid var(--rule); display: flex; padding: 8px 0 max(8px, env(safe-area-inset-bottom)); z-index: 50; backdrop-filter: blur(10px); }
+  .tabbar .tab { flex: 1; background: none; border: none; padding: 8px 2px; font-family: var(--mono); font-size: 8px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-faint); cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+  .tabbar .tab .icon { font-family: var(--serif-display); font-size: 18px; font-style: italic; line-height: 1; }
+  .tabbar .tab.active { color: var(--accent); }
+
+  .view { display: none; animation: fadeIn 0.35s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .empty { text-align: center; padding: 30px 20px; color: var(--ink-faint); font-style: italic; font-size: 15px; }
+  .empty::before { content: "✦"; display: block; font-size: 20px; color: var(--gold); margin-bottom: 8px; }
+
+  .divider { text-align: center; color: var(--gold); margin: 24px 0 12px; font-size: 12px; letter-spacing: 0.3em; }
+
+  .stats-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .stat { flex: 1; text-align: center; padding: 12px 8px; background: var(--paper-deep); border: 1px solid var(--rule); border-radius: 3px; }
+  .stat .num { font-family: var(--serif-display); font-size: 26px; font-style: italic; color: var(--accent); display: block; line-height: 1; }
+  .stat .label { font-family: var(--mono); font-size: 8px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--ink-faint); margin-top: 4px; }
+
+  /* Hours view */
+  .hour-item {
+    display: grid; grid-template-columns: auto 60px 1fr auto; gap: 12px; align-items: center;
+    padding: 16px 14px; background: var(--paper-deep); border: 1px solid var(--rule);
+    border-radius: 3px; margin-bottom: 10px; position: relative; cursor: pointer;
+  }
+  .hour-item.now { border-color: var(--accent); background: var(--paper); box-shadow: 0 0 0 1px var(--accent); }
+  .hour-item.now::before { content: ""; position: absolute; left: -1px; top: 50%; width: 3px; height: 40%; background: var(--accent); transform: translateY(-50%); }
+  .hour-item.past { opacity: 0.5; }
+  .hour-item.off { opacity: 0.4; }
+  .hour-item .time { font-family: var(--mono); font-size: 15px; color: var(--ink-soft); letter-spacing: 0.02em; text-align: center; line-height: 1.2; }
+  .hour-item .time .ampm { display: block; font-size: 9px; color: var(--ink-faint); letter-spacing: 0.1em; margin-top: 2px; }
+  .hour-item .body h4 { font-family: var(--serif-display); font-size: 17px; font-weight: 500; margin: 0 0 2px; font-style: italic; }
+  .hour-item .body p { font-size: 13px; color: var(--ink-faint); margin: 0; line-height: 1.4; }
+  .hour-item .toggle-wrap { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; margin: -8px; }
+  .toggle { width: 36px; height: 20px; background: var(--rule); border-radius: 20px; position: relative; transition: background 0.2s; flex-shrink: 0; }
+  .toggle::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; background: var(--paper); border-radius: 50%; transition: transform 0.2s; }
+  .hour-item.on .toggle { background: var(--accent); }
+  .hour-item.on .toggle::after { transform: translateX(16px); }
+
+  .notif-banner { padding: 14px 18px; background: var(--paper-deep); border: 1px solid var(--gold); border-radius: 3px; margin-bottom: 16px; font-size: 14px; color: var(--ink-soft); font-style: italic; line-height: 1.4; }
+  .notif-banner strong { font-style: normal; color: var(--accent); font-family: var(--mono); font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase; display: block; margin-bottom: 4px; }
+  .notif-banner button { margin-top: 10px; width: 100%; padding: 10px; background: var(--ink); color: var(--paper); border: none; border-radius: 3px; font-family: var(--mono); font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; cursor: pointer; }
+  [data-theme="dark"] .notif-banner button { background: var(--accent); }
+
+  .notif-status { display: inline-block; padding: 3px 8px; border-radius: 2px; font-family: var(--mono); font-size: 9px; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--rule); color: var(--ink-faint); }
+  .notif-status.granted { color: var(--gold); border-color: var(--gold); }
+  .notif-status.denied { color: var(--accent); border-color: var(--accent); }
+
+  .hour-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
+
+  .source-chip {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    border-radius: 2px;
+    margin: 2px 0 4px;
+  }
+
+  .kind-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .kind-btn {
+    flex: 1;
+    padding: 12px;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    font-family: var(--serif-display);
+    font-size: 15px;
+    font-style: italic;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .kind-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+  }
+  [data-theme="dark"] .kind-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .sub-section-header {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    margin: 14px 0 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px dotted var(--rule);
+  }
+  .sub-section-header:first-child { margin-top: 0; }
+
+  /* Segmented control */
+  .segmented {
+    display: flex;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 3px;
+    margin: 16px 0 18px;
+  }
+  .seg-btn {
+    flex: 1;
+    padding: 10px 8px;
+    background: transparent;
+    border: none;
+    font-family: var(--serif-display);
+    font-size: 14px;
+    font-style: italic;
+    color: var(--ink-faint);
+    cursor: pointer;
+    border-radius: 2px;
+    transition: all 0.2s;
+  }
+  .seg-btn.active {
+    background: var(--paper);
+    color: var(--accent);
+    box-shadow: 0 1px 3px rgba(26,22,18,0.08);
+  }
+  [data-theme="dark"] .seg-btn.active { background: var(--ink); box-shadow: none; }
+
+  .subpage { animation: fadeIn 0.25s ease; }
+
+  /* Daily progress bar */
+  .daily-progress {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 16px;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    margin-bottom: 14px;
+  }
+  .daily-progress .label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+  .daily-progress .count {
+    font-family: var(--serif-display);
+    font-size: 18px;
+    font-style: italic;
+    color: var(--accent);
+  }
+  .daily-progress .count .total { color: var(--ink-faint); font-size: 14px; }
+
+  /* Check-off circle on hour items */
+  .hour-item .prayed-check {
+    width: 24px; height: 24px;
+    border: 1.5px solid var(--rule);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    color: var(--gold);
+    cursor: pointer;
+    flex-shrink: 0;
+    margin-right: 4px;
+    transition: all 0.2s;
+  }
+  .hour-item .prayed-check:hover { border-color: var(--gold); }
+  .hour-item.prayed .prayed-check {
+    background: var(--gold);
+    border-color: var(--gold);
+    color: var(--paper);
+  }
+  .hour-item.prayed .prayed-check::before { content: "✓"; }
+  .hour-item.prayed h4 {
+    text-decoration: line-through;
+    text-decoration-color: var(--gold);
+    opacity: 0.75;
+  }
+  .hour-item.prayed { opacity: 0.8; }
+
+  .edit-pencil {
+    font-size: 14px;
+    color: var(--ink-faint);
+    cursor: pointer;
+    padding: 4px;
+    transition: color 0.2s;
+  }
+  .edit-pencil:hover { color: var(--accent); }
+
+  /* People slot rows */
+  .people-slot-item {
+    border-left: 3px solid var(--gold);
+  }
+  .slot-people { margin-top: 4px; }
+  .slot-person {
+    padding: 6px 0;
+    border-bottom: 1px dotted var(--rule);
+    font-size: 14px;
+    line-height: 1.4;
+  }
+  .slot-person:last-child { border-bottom: none; }
+  .slot-person-name {
+    font-family: var(--serif-display);
+    font-style: italic;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .slot-person-note {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-faint);
+    font-style: italic;
+    margin-top: 2px;
+  }
+  .slot-spacer { width: 20px; }
+
+  .slot-label {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin: 14px 0 6px;
+  }
+
+  .collapsible-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    margin: 10px 0 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .collapsible-header:hover { border-color: var(--gold); }
+  .collapsible-header .caret {
+    font-size: 12px;
+    color: var(--accent);
+    width: 14px;
+    text-align: center;
+  }
+  .collapsible-header .title {
+    flex: 1;
+    font-family: var(--serif-display);
+    font-size: 16px;
+    font-weight: 500;
+    font-style: italic;
+    color: var(--ink);
+  }
+  .collapsible-header .count {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    color: var(--ink-faint);
+    background: var(--paper);
+    border: 1px solid var(--rule);
+    padding: 2px 8px;
+    border-radius: 10px;
+  }
+
+  .esv-attribution {
+    font-size: 11px;
+    color: var(--ink-faint);
+    font-style: italic;
+    line-height: 1.5;
+    padding: 16px 14px;
+    margin-top: 18px;
+    border-top: 1px dotted var(--rule);
+    text-align: center;
+  }
+  .esv-attribution a {
+    color: var(--gold);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--gold);
+  }
+
+  /* Daily prayer points */
+  .acts-item .point {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-top: 6px;
+    line-height: 1.4;
+    padding-top: 6px;
+    border-top: 1px dotted var(--rule);
+  }
+  .acts-item.done .point { opacity: 0.7; }
+
+  .daily-point {
+    font-size: 13px;
+    color: var(--ink-soft);
+    font-style: italic;
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--paper);
+    border-left: 2px solid var(--gold);
+    line-height: 1.4;
+  }
+  .point-label {
+    font-family: var(--mono);
+    font-size: 8px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-style: normal;
+    margin-right: 6px;
+  }
+
+  .prayer-point-card {
+    display: grid;
+    grid-template-columns: 24px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 14px 18px;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    margin-bottom: 10px;
+    font-family: var(--serif-display);
+    font-size: 16px;
+    font-style: italic;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .prayer-point-card .bullet {
+    color: var(--gold);
+    font-size: 14px;
+    font-style: normal;
+    text-align: center;
+    padding-top: 2px;
+  }
+
+  /* Journal — GoodNotes card */
+  .goodnotes-card {
+    display: grid;
+    grid-template-columns: 60px 1fr;
+    gap: 16px;
+    padding: 18px 20px;
+    background: var(--paper-deep);
+    border: 1px solid var(--gold);
+    border-radius: 3px;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .goodnotes-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+  .gn-left { display: flex; align-items: center; justify-content: center; }
+  .gn-icon {
+    width: 50px; height: 50px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--serif-display);
+    font-size: 26px;
+    color: var(--gold);
+  }
+  .gn-body h4 {
+    font-family: var(--serif-display);
+    font-size: 18px;
+    font-weight: 500;
+    margin: 0 0 4px;
+    font-style: italic;
+  }
+  .gn-body p {
+    font-size: 13px;
+    color: var(--ink-faint);
+    margin: 0;
+    line-height: 1.45;
+  }
+
+  /* Journal entries */
+  .journal-entry {
+    padding: 16px 18px;
+    background: var(--paper-deep);
+    border: 1px solid var(--rule);
+    border-left: 3px solid var(--accent);
+    border-radius: 2px;
+    margin-bottom: 10px;
+  }
+  .journal-entry .jhead {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 6px;
+    gap: 10px;
+  }
+  .journal-entry .jtitle {
+    font-family: var(--serif-display);
+    font-size: 18px;
+    font-weight: 500;
+    font-style: italic;
+  }
+  .journal-entry .jdate {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    flex-shrink: 0;
+  }
+  .journal-entry .jbody {
+    font-size: 15px;
+    color: var(--ink-soft);
+    line-height: 1.5;
+    white-space: pre-wrap;
+  }
+  .journal-entry .jactions { margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="masthead">
+    <button class="theme-toggle" id="themeToggle" aria-label="Toggle theme">☾</button>
+    <div class="kicker">A Prayer Companion · Est. MMXXVI</div>
+    <h1>Horae</h1>
+    <div class="date" id="todayDate"></div>
+  </header>
+
+  <section class="view active" id="view-today">
+    <div class="focus-card">
+      <div class="label">Today's Focus</div>
+      <div class="theme" id="focusTheme">—</div>
+      <div class="verse" id="focusVerse">—</div>
+      <div class="ref" id="focusRef">—</div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat"><span class="num" id="statStreak">0</span><div class="label">Day Streak</div></div>
+      <div class="stat"><span class="num" id="statPeople">0</span><div class="label">People</div></div>
+      <div class="stat"><span class="num" id="statAnswered">0</span><div class="label">Answered</div></div>
+    </div>
+
+    <h2 class="section-title">The Order of Prayer</h2>
+    <div class="section-sub">Adoration · Confession · Thanks · Supplication</div>
+    <div class="acts-grid" id="actsGrid"></div>
+
+    <h2 class="section-title">Verse of the Day</h2>
+    <div class="section-sub">Tap to read in YouVersion</div>
+    <div id="todayVerseOfDay"></div>
+
+    <h2 class="section-title">For Today</h2>
+    <div class="section-sub">People on your heart now</div>
+    <div id="todayPeople"></div>
+
+    <h2 class="section-title">Petitions for Today</h2>
+    <div class="section-sub">Requests before the Lord</div>
+    <div id="todayPetitions"></div>
+  </section>
+
+  <section class="view" id="view-hours">
+    <div class="hour-header">
+      <div>
+        <h2 class="section-title" style="margin-top:0">The Rule</h2>
+        <div class="section-sub">An ordered rhythm of prayer</div>
+      </div>
+      <span class="notif-status" id="notifStatus">—</span>
+    </div>
+
+    <div id="notifBanner"></div>
+
+    <div class="segmented">
+      <button class="seg-btn active" data-seg="timed">⏱ Timed</button>
+      <button class="seg-btn" data-seg="action">⚡ Action</button>
+      <button class="seg-btn" data-seg="settings">⚙ Settings</button>
+    </div>
+
+    <!-- Subpage: Timed -->
+    <div class="subpage active" id="sub-timed">
+      <div id="dailyProgressTimed"></div>
+      <div id="hoursList"></div>
+      <button class="add-btn" onclick="openModal('hour', null, 'time')">+ Add a timed prayer</button>
+      <div class="card" style="font-size:13px; color:var(--ink-soft); line-height:1.5; margin-top:14px;">
+        <p style="margin:0 0 8px;">Timed prayers fire notifications at a scheduled time each day.</p>
+        <p style="margin:0; font-size:12px; color:var(--ink-faint);">Tap the circle to check off a prayer when you've prayed it. Checks reset at midnight.</p>
+      </div>
+    </div>
+
+    <!-- Subpage: Action -->
+    <div class="subpage" id="sub-action" style="display:none;">
+      <div id="dailyProgressAction"></div>
+      <div id="actionsList"></div>
+      <button class="add-btn" onclick="openModal('hour', null, 'event')">+ Add an action prayer</button>
+      <div class="card" style="font-size:13px; color:var(--ink-soft); line-height:1.5; margin-top:14px;">
+        <p style="margin:0 0 8px;">Action prayers fire when something happens — opening Horae, returning after being away, or when someone you pray for is overdue.</p>
+        <p style="margin:0; font-size:12px; color:var(--ink-faint);">For real device events (arriving somewhere, dismissing an alarm), pair with the iOS Shortcuts app — see Settings.</p>
+      </div>
+    </div>
+
+    <!-- Subpage: Settings -->
+    <div class="subpage" id="sub-settings" style="display:none;">
+      <h2 class="section-title" style="margin-top:0;">Push Notifications</h2>
+      <div class="section-sub">Reliable notifications even when the app is closed</div>
+      <div class="card">
+        <p style="margin:0 0 10px; font-size:13px; color:var(--ink-soft); line-height:1.5;">
+          Web Push uses Apple's notification servers to deliver prayer reminders on schedule, even when Horae isn't open. Requires Cloud Sync to be configured (so the server knows your prayer schedule).
+        </p>
+        <div id="pushStatus" style="font-size:12px; font-style:italic; color:var(--ink-faint); margin-bottom:12px;">Checking...</div>
+        <div style="display:flex; gap:8px;">
+          <button class="btn primary" onclick="subscribeToPush()" style="flex:1;">Enable Push</button>
+          <button class="btn" onclick="unsubscribeFromPush()" style="flex:1;">Disable</button>
+        </div>
+      </div>
+
+      <h2 class="section-title">Sync Across Devices</h2>
+      <div class="section-sub">Share data between iPhone, iPad, and laptop</div>
+      <div class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <strong style="font-family:var(--serif-display); font-size:16px; font-style:italic;">Cloud Sync</strong>
+          <span class="notif-status" id="syncStatus">Not configured</span>
+        </div>
+        <p style="margin:0 0 12px; font-size:13px; color:var(--ink-soft); line-height:1.5;">
+          Automatic sync via Supabase. Changes push in the background; other devices pull on open.
+        </p>
+        <div style="display:flex; gap:8px;">
+          <button class="btn primary" onclick="openSyncSettings()" style="flex:1;">Configure</button>
+          <button class="btn" onclick="syncNow()" style="flex:1;">Sync now</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:10px;">
+        <strong style="font-family:var(--serif-display); font-size:16px; font-style:italic; display:block; margin-bottom:6px;">Manual Backup</strong>
+        <p style="margin:0 0 12px; font-size:13px; color:var(--ink-soft); line-height:1.5;">
+          Export a JSON backup to iCloud Drive, then import on another device. Good as a backup even when Cloud Sync is on.
+        </p>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="exportData()" style="flex:1;">Export</button>
+          <button class="btn" onclick="document.getElementById('importFile').click()" style="flex:1;">Import</button>
+        </div>
+        <input type="file" id="importFile" accept="application/json" style="display:none;" onchange="importData(event)" />
+      </div>
+
+      <h2 class="section-title">ESV API Token</h2>
+      <div class="section-sub">For auto-fetching verse text from the ESV</div>
+      <div class="card">
+        <p style="margin:0 0 10px; font-size:13px; color:var(--ink-soft); line-height:1.5;">
+          Sign up free at <a href="https://api.esv.org" target="_blank" rel="noopener" style="color:var(--accent);">api.esv.org</a>, create an application, and paste your token here. With a token, the verse picker fetches real ESV text automatically. Without one, you'll paste verses manually.
+        </p>
+        <input type="text" id="esvToken" placeholder="Token abc123def456..." style="width:100%; background:var(--paper-deep); border:1px solid var(--rule); border-radius:3px; padding:12px 14px; font-family:var(--mono); font-size:11px; color:var(--ink); outline:none;" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+        <button class="btn primary" onclick="saveEsvToken()" style="width:100%; margin-top:10px;">Save token</button>
+        <div id="esvTokenStatus" style="margin-top:8px; font-size:12px; color:var(--ink-faint); font-style:italic;"></div>
+      </div>
+
+      <h2 class="section-title">iOS Shortcuts</h2>
+      <div class="section-sub">Real event triggers via the Shortcuts app</div>
+      <div class="card" style="font-size:13px; color:var(--ink-soft); line-height:1.5;">
+        <p style="margin:0 0 10px;">For triggers like "pray when I arrive at campus" or "pray when I dismiss my alarm," use iOS's Shortcuts app.</p>
+        <p style="margin:0 0 8px;"><strong style="font-family:var(--mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent);">Example setup</strong></p>
+        <ol style="margin:0 0 0 18px; padding:0; font-size:13px;">
+          <li>Open Shortcuts → Automation → New</li>
+          <li>Pick a trigger: Alarm Is Stopped, Arrive at Location, Open App, etc.</li>
+          <li>Add action: Show Notification with your prayer text</li>
+          <li>Turn off "Ask Before Running" and save</li>
+        </ol>
+      </div>
+
+      <h2 class="section-title">How notifications work</h2>
+      <div class="card" style="font-size: 14px; color: var(--ink-soft); line-height: 1.5;">
+        <p style="margin: 0 0 10px;">Toggle any prayer on to receive a reminder. Horae schedules notifications while the app is open or recently used.</p>
+        <p style="margin: 0 0 10px; font-style: italic;">For most reliable reminders: install Horae to your home screen, then grant notification permission.</p>
+        <p style="margin: 0; font-size: 12px; color: var(--ink-faint);">Note: On iOS, web notifications are most dependable when the app has been opened recently.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="view" id="view-people">
+    <h2 class="section-title">The People</h2>
+    <div class="section-sub">Those entrusted to your prayers</div>
+    <div id="peopleList"></div>
+    <button class="add-btn" onclick="openModal('person')">+ Add a person</button>
+  </section>
+
+  <section class="view" id="view-requests">
+    <h2 class="section-title">Petitions</h2>
+    <div class="section-sub">Specific things you are praying for</div>
+    <div id="requestsList"></div>
+    <button class="add-btn" onclick="openModal('request')">+ Add a petition</button>
+
+    <div class="divider">✦ ✦ ✦</div>
+
+    <h2 class="section-title">Answered</h2>
+    <div class="section-sub">Prayers the Lord has heard</div>
+    <div id="answeredList"></div>
+  </section>
+
+  <section class="view" id="view-journal">
+    <h2 class="section-title">The Journal</h2>
+    <div class="section-sub">A record of prayers written and prayers answered</div>
+
+    <div class="goodnotes-card">
+      <div class="gn-left">
+        <div class="gn-icon">❦</div>
+      </div>
+      <div class="gn-body">
+        <h4>Continue in GoodNotes</h4>
+        <p>Open GoodNotes to write your prayers by hand. Horae keeps the log here; your handwritten pages stay in your GoodNotes prayer notebook.</p>
+        <button class="btn primary" style="margin-top:10px;" onclick="openGoodNotes()">Open GoodNotes</button>
+      </div>
+    </div>
+
+    <h2 class="section-title">Entries</h2>
+    <div class="section-sub">Quick prayer log</div>
+    <div id="journalList"></div>
+    <button class="add-btn" onclick="openModal('journal')">+ New journal entry</button>
+  </section>
+
+  <section class="view" id="view-world">
+    <h2 class="section-title" style="margin-top:0">The World</h2>
+    <div class="section-sub">The nations and the Scriptures</div>
+
+    <div class="segmented">
+      <button class="seg-btn active" data-wseg="nations">❦ Nations</button>
+      <button class="seg-btn" data-wseg="today">✦ Today</button>
+      <button class="seg-btn" data-wseg="library">☰ Library</button>
+      <button class="seg-btn" data-wseg="add">+ Add</button>
+    </div>
+
+    <div class="subpage active" id="wsub-nations">
+      <h2 class="section-title" style="margin-top:0;">Today's Unreached</h2>
+      <div class="section-sub">A people group to lift up</div>
+      <div id="unreachedBox"></div>
+
+      <h2 class="section-title">Prayer Points for Today</h2>
+      <div class="section-sub">Three things to intercede for</div>
+      <div id="worldPoints"></div>
+
+      <h2 class="section-title">Weekly Rotation</h2>
+      <div class="section-sub">A rhythm for the nations</div>
+      <div id="worldList"></div>
+    </div>
+
+    <div class="subpage" id="wsub-today" style="display:none;">
+      <h2 class="section-title" style="margin-top:0;">Verse of the Day</h2>
+      <div class="section-sub">Today's focus verse</div>
+      <div id="verseOfDay"></div>
+
+      <h2 class="section-title">Today's Slot Picks</h2>
+      <div class="section-sub">Verses chosen for each Daily Scripture slot</div>
+      <div id="todayScripturePicks"></div>
+    </div>
+
+    <div class="subpage" id="wsub-library" style="display:none;">
+      <h2 class="section-title" style="margin-top:0;">Full Scripture Library</h2>
+      <div class="section-sub">Tap any verse to open in YouVersion</div>
+      <div id="libraryList"></div>
+    </div>
+
+    <div class="subpage" id="wsub-add" style="display:none;">
+      <h2 class="section-title" style="margin-top:0;">Add a Verse</h2>
+      <div class="section-sub">Pick a book, chapter, and verse</div>
+
+      <div class="card">
+        <label style="display:block; font-family:var(--mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:6px;">Book</label>
+        <select id="pickBook" onchange="onPickBookChange()" style="width:100%; background:var(--paper); border:1px solid var(--rule); border-radius:3px; padding:12px 14px; font-family:var(--serif-body); font-size:17px; color:var(--ink); outline:none; margin-bottom:10px;">
+          <option value="">— Choose a book —</option>
+        </select>
+
+        <label style="display:block; font-family:var(--mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:6px;">Chapter</label>
+        <select id="pickChapter" onchange="onPickChapterChange()" style="width:100%; background:var(--paper); border:1px solid var(--rule); border-radius:3px; padding:12px 14px; font-family:var(--serif-body); font-size:17px; color:var(--ink); outline:none; margin-bottom:10px;" disabled>
+          <option value="">— Choose a chapter —</option>
+        </select>
+
+        <div style="display:flex; gap:8px;">
+          <div style="flex:1;">
+            <label style="display:block; font-family:var(--mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:6px;">Verse</label>
+            <input type="number" id="pickVerseStart" min="1" placeholder="1" style="width:100%; background:var(--paper); border:1px solid var(--rule); border-radius:3px; padding:12px 14px; font-family:var(--serif-body); font-size:17px; color:var(--ink); outline:none;" />
+          </div>
+          <div style="flex:1;">
+            <label style="display:block; font-family:var(--mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:6px;">To verse <span style="text-transform:none; font-weight:normal;">(optional)</span></label>
+            <input type="number" id="pickVerseEnd" min="1" placeholder="—" style="width:100%; background:var(--paper); border:1px solid var(--rule); border-radius:3px; padding:12px 14px; font-family:var(--serif-body); font-size:17px; color:var(--ink); outline:none;" />
+          </div>
+        </div>
+
+        <button class="btn primary" onclick="fetchPickedVerse()" style="width:100%; margin-top:14px;">Fetch from ESV</button>
+        <div id="pickerPreview" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card" style="font-size:12px; color:var(--ink-faint); line-height:1.5; margin-top:10px;">
+        <strong style="color:var(--accent); font-family:var(--mono); font-size:9px; letter-spacing:0.15em; text-transform:uppercase; display:block; margin-bottom:4px;">How fetching works</strong>
+        If you've added an ESV API token in Settings, "Fetch from ESV" pulls the actual ESV text and auto-saves it. Without a token, you'll get a paste field where you can copy the verse text from YouVersion (tap the YouVersion link to grab it). Either way, the picker builds the reference for you.
+      </div>
+
+      <h2 class="section-title">Your Verses</h2>
+      <div class="section-sub">Custom additions to the library</div>
+      <div id="customList"></div>
+    </div>
+  </section>
+
+</div>
+
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal" id="modal">
+    <h3 id="modalTitle">Add</h3>
+    <div class="sub" id="modalSub">—</div>
+    <div id="modalBody"></div>
+    <div class="modal-actions">
+      <button class="btn" onclick="closeModal()">Cancel</button>
+      <button class="btn primary" id="modalSave">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Restore Modal (shows on first launch with empty data) -->
+<div class="modal-backdrop" id="restoreBackdrop">
+  <div class="modal" id="restoreModal">
+    <h3 style="font-family:var(--serif-display); font-size:24px; font-weight:500; font-style:italic; margin:0 0 4px;">Welcome Back</h3>
+    <div class="sub">Restore your data from the cloud</div>
+    <p style="font-size:14px; color:var(--ink-soft); line-height:1.5; margin:0 0 16px;">
+      It looks like this is a fresh install. If you've used Horae before with Cloud Sync, enter your credentials below to restore everything — people, petitions, hours, journal, and settings.
+    </p>
+    <label style="display:block; font-family:var(--mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:6px;">Supabase Project URL</label>
+    <input id="restore-url" placeholder="https://abcdefg.supabase.co" style="width:100%; background:var(--paper-deep); border:1px solid var(--rule); border-radius:3px; padding:12px 14px; font-family:var(--mono); font-size:13px; color:var(--ink); outline:none; margin-bottom:12px;" autocomplete="off" autocapitalize="off" />
+    <label style="display:block; font-family:var(--mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:6px;">API Key</label>
+    <input id="restore-key" placeholder="sb_publishable_... or eyJ..." style="width:100%; background:var(--paper-deep); border:1px solid var(--rule); border-radius:3px; padding:12px 14px; font-family:var(--mono); font-size:11px; color:var(--ink); outline:none; margin-bottom:12px;" autocomplete="off" autocapitalize="off" />
+    <label style="display:block; font-family:var(--mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin-bottom:6px;">User ID</label>
+    <input id="restore-userid" placeholder="Your user ID (same on all devices)" style="width:100%; background:var(--paper-deep); border:1px solid var(--rule); border-radius:3px; padding:12px 14px; font-family:var(--mono); font-size:13px; color:var(--ink); outline:none; margin-bottom:6px;" autocomplete="off" autocapitalize="off" />
+    <div style="font-size:12px; color:var(--ink-faint); font-style:italic; margin-bottom:16px; line-height:1.4;">
+      Tip: Save these three values in your phone's Notes app so you always have them handy.
+    </div>
+    <div style="display:flex; gap:10px;">
+      <button class="btn" onclick="skipRestore()" style="flex:1;">Start Fresh</button>
+      <button class="btn primary" onclick="doRestore()" style="flex:1;">Restore</button>
+    </div>
+    <div id="restoreStatus" style="margin-top:10px; font-size:12px; font-style:italic; color:var(--ink-faint);"></div>
+  </div>
+</div>
+
+<!-- Scripture Reading Modal -->
+<div class="modal-backdrop" id="scriptureModalBackdrop">
+  <div class="modal" id="scriptureModal" style="max-height:90vh;">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+      <h3 id="scrModalTitle" style="font-family:var(--serif-display); font-size:22px; font-weight:500; font-style:italic; margin:0;">Scripture</h3>
+      <button onclick="closeScriptureModal()" style="background:none; border:none; font-size:20px; color:var(--ink-faint); cursor:pointer; padding:4px 8px;">✕</button>
+    </div>
+    <div class="sub" id="scrModalSub">—</div>
+    <div id="scrModalBody" style="margin-top:12px;">
+      <div class="empty">Loading...</div>
+    </div>
+    <div style="margin-top:20px; display:flex; gap:8px;">
+      <button class="btn primary" id="scrModalPrayedBtn" onclick="scriptureModalMarkPrayed()" style="flex:1;">✓ Mark as prayed</button>
+      <a id="scrModalYouVersion" href="#" target="_blank" rel="noopener" class="btn" style="flex:1; text-align:center; text-decoration:none;">YouVersion</a>
+    </div>
+    <div class="esv-attribution" style="margin-top:12px;">Scripture quotations are from the ESV® Bible © 2001 by Crossway. Used by permission. <a href="https://www.esv.org" target="_blank" rel="noopener">esv.org</a></div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <button class="tab active" data-view="today"><span class="icon">☼</span>Today</button>
+  <button class="tab" data-view="hours"><span class="icon">☽</span>Rule</button>
+  <button class="tab" data-view="people"><span class="icon">♁</span>People</button>
+  <button class="tab" data-view="requests"><span class="icon">✦</span>Petitions</button>
+  <button class="tab" data-view="journal"><span class="icon">✒</span>Journal</button>
+  <button class="tab" data-view="world"><span class="icon">❦</span>World</button>
+</nav>
+
+<script>
+const STORE_KEY = 'horae_prayer_v2';
+
+// VAPID public key for Web Push — generated specifically for this Horae instance.
+// The matching private key goes into your Supabase Edge Function as a secret.
+const VAPID_PUBLIC_KEY = 'BNiko3A47fLGk0t2HAzdzUcgRTfgMZqAdWkhXzI_2_TvX5BYo-b6wBQmZPxj8Egk4GmvzhJwGhdk-20l7K8PF2g';
+
+// Prayer content source types:
+//   'custom'     — static body text (original behavior)
+//   'timeOfDay'  — daily-randomized point from the morning/midday/evening/night pool
+//   'acts'       — today's ACTS prayer points
+//   'people'     — today's prayer for your people (rotates through the list)
+//   'world'      — today's people group + world prayer points
+//   'scripture'  — today's apostolic prayer
+
+const DEFAULT_HOURS = [
+  { id: 'h1', time: '07:00', title: 'Morning Prayer',   source: 'timeOfDay', body: '', enabled: true },
+  { id: 'h2', time: '09:00', title: 'Before Class',     source: 'custom',    body: 'Ask for a teachable spirit and clarity of mind', enabled: true },
+  { id: 'h3', time: '12:00', title: 'Midday Pause',     source: 'timeOfDay', body: '', enabled: true },
+  { id: 'h4', time: '15:00', title: 'The Ninth Hour',   source: 'custom',    body: 'The hour Christ cried out — intercede for the lost', enabled: false },
+  { id: 'h5', time: '17:00', title: 'Before Study',     source: 'custom',    body: 'Pray Psalm 119:18 — open my eyes to behold wondrous things', enabled: true },
+  { id: 'h6', time: '20:00', title: 'For the World',    source: 'world',     body: '', enabled: true },
+  { id: 'h7', time: '21:00', title: 'Evening Intercession', source: 'scripture', body: '', enabled: true },
+  { id: 'h8', time: '22:30', title: 'Compline',         source: 'timeOfDay', body: '', enabled: false }
+];
+
+// Event-based triggers (things a web app can actually detect)
+const DEFAULT_TRIGGERS = [
+  { id: 't1', event: 'app-open-morning', title: 'Morning Awakening',  note: 'When you first open Horae in the morning', source: 'timeOfDay', enabled: true },
+  { id: 't2', event: 'return-after-hours', title: 'Return to Prayer', note: 'When you return to the app after 4+ hours away', source: 'scripture', enabled: false },
+  { id: 't3', event: 'person-stale',     title: 'Forgotten Friend',   note: 'When someone hasn\'t been prayed for in 7 days', source: 'people', enabled: true }
+];
+
+const DEFAULT_STATE = {
+  people: [], requests: [], hours: DEFAULT_HOURS, triggers: DEFAULT_TRIGGERS, journal: [],
+  customScriptures: [],
+  collapsedSections: {},
+  scriptureCache: { date: '', entries: {} },
+  pushSubscription: null,
+  esvApiToken: '',
+  acts: { a: false, c: false, t: false, s: false, date: '' },
+  prayedHours: { date: '', ids: [] },
+  lastPrayedDate: '', streak: 0, theme: 'light',
+  lastAppOpen: '', lastMorningTrigger: '', lastStaleTrigger: '',
+  sync: { url: '', key: '', userId: '', lastPushed: '', lastPulled: '', enabled: false }
+};
+
+let state = loadState();
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (!raw) return structuredClone(DEFAULT_STATE);
+    const loaded = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+    // Migration: fold any legacy state.triggers entries into state.hours as event-kind
+    if (loaded.triggers && loaded.triggers.length && !loaded._triggersMigrated) {
+      loaded.hours = loaded.hours || [];
+      loaded.triggers.forEach(t => {
+        const already = loaded.hours.find(h => h.id === t.id);
+        if (already) return;
+        loaded.hours.push({
+          id: t.id,
+          kind: 'event',
+          title: t.title || 'Action Prayer',
+          body: t.note || '',
+          source: t.source || 'custom',
+          event: t.event || 'app-open',
+          enabled: t.enabled !== false,
+          time: ''
+        });
+      });
+      loaded._triggersMigrated = true;
+    }
+    // Always clear state.triggers — the new code never reads it, and leaving
+    // stale entries around invites bugs if anything ever iterates over it.
+    loaded.triggers = [];
+    // Ensure every hour has a kind
+    (loaded.hours || []).forEach(h => { if (!h.kind) h.kind = 'time'; });
+
+    // Deduplicate event-kind hours by event type. If a user-created action
+    // prayer and a legacy-migrated one share the same event (e.g. two
+    // 'return-after-hours' entries), keep only one — preferring the
+    // user-created one (with a non-default title) over the legacy default.
+    const legacyTitles = new Set(['Morning Awakening', 'Return to Prayer', 'Forgotten Friend']);
+    const eventHours = loaded.hours.filter(h => h.kind === 'event');
+    const byEvent = {};
+    eventHours.forEach(h => {
+      if (!byEvent[h.event]) byEvent[h.event] = [];
+      byEvent[h.event].push(h);
+    });
+    const idsToRemove = new Set();
+    Object.values(byEvent).forEach(group => {
+      if (group.length <= 1) return;
+      // Prefer non-legacy titles
+      const nonLegacy = group.filter(h => !legacyTitles.has(h.title));
+      const keep = nonLegacy.length > 0 ? nonLegacy[0] : group[0];
+      group.forEach(h => { if (h.id !== keep.id) idsToRemove.add(h.id); });
+    });
+    if (idsToRemove.size > 0) {
+      loaded.hours = loaded.hours.filter(h => !idsToRemove.has(h.id));
+    }
+
+    return loaded;
+  } catch { return structuredClone(DEFAULT_STATE); }
+}
+function saveState() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  schedulePush();
+}
+
+const DAILY_FOCUS = [
+  { day: 'Sunday',    theme: 'The Lord\'s Day',       verse: 'This is the day that the Lord has made; let us rejoice and be glad in it.', ref: 'Psalm 118:24' },
+  { day: 'Monday',    theme: 'Family & Household',    verse: 'As for me and my house, we will serve the Lord.', ref: 'Joshua 24:15' },
+  { day: 'Tuesday',   theme: 'The Church',            verse: 'That they may all be one, just as you, Father, are in me.', ref: 'John 17:21' },
+  { day: 'Wednesday', theme: 'Missions & Nations',    verse: 'How beautiful are the feet of those who preach the good news.', ref: 'Romans 10:15' },
+  { day: 'Thursday',  theme: 'Work & Studies',        verse: 'Whatever you do, work heartily, as for the Lord.', ref: 'Colossians 3:23' },
+  { day: 'Friday',    theme: 'Nation & Leaders',      verse: 'I urge that supplications be made for kings and all in high positions.', ref: '1 Timothy 2:1-2' },
+  { day: 'Saturday',  theme: 'The Persecuted Church', verse: 'Remember those in prison, as though in prison with them.', ref: 'Hebrews 13:3' }
+];
+
+const ACTS_STEPS = [
+  { key: 'a', letter: 'A', name: 'Adoration',    desc: 'Praise God for who He is' },
+  { key: 'c', letter: 'C', name: 'Confession',   desc: 'Confess sin, receive grace' },
+  { key: 't', letter: 'T', name: 'Thanksgiving', desc: 'Thank Him for His gifts' },
+  { key: 's', letter: 'S', name: 'Supplication', desc: 'Bring your petitions' }
+];
+
+const WORLD_ROTATION = [
+  { day: 'Sun', region: 'North America' },
+  { day: 'Mon', region: 'Europe' },
+  { day: 'Tue', region: 'Middle East & N. Africa' },
+  { day: 'Wed', region: 'Sub-Saharan Africa' },
+  { day: 'Thu', region: 'South & Central Asia' },
+  { day: 'Fri', region: 'East Asia & Pacific' },
+  { day: 'Sat', region: 'Latin America' }
+];
+
+// ─── Prayer point pools (randomized daily) ───
+
+// Time-of-day pools — morning, midday, evening, night
+const TIME_OF_DAY_POINTS = {
+  morning: [
+    'Thank God for the gift of a new day; commit it to Him',
+    'Pray Psalm 143:8 — "let me hear of your steadfast love in the morning"',
+    'Ask for grace to walk worthy of your calling today',
+    'Pray for a teachable heart before your classes',
+    'Ask God to order your steps and guard your words',
+    'Commit your studies and work to the Lord',
+    'Pray for those you will encounter today — to be a light',
+    'Ask the Spirit to fill you fresh, as bread for the day',
+    'Pray for endurance where yesterday you grew weary',
+    'Ask God to silence anxiety with His presence',
+    'Pray Psalm 90:14 — "satisfy us in the morning with your steadfast love"',
+    'Offer your body as a living sacrifice for this day'
+  ],
+  midday: [
+    'Pause and give thanks before your meal',
+    'Pray for those who are hungry and without food',
+    'Ask forgiveness for wasted hours or sharp words already today',
+    'Intercede for friends and classmates by name',
+    'Pray Psalm 55:17 — "evening and morning and at noon, I utter my complaint"',
+    'Ask for renewed strength for the afternoon',
+    'Remember the persecuted church in this hour',
+    'Pray for your professors and those in authority over you',
+    'Ask God to redirect your thoughts back to Him',
+    'Intercede for the lost — those without Christ today',
+    'Thank God for provision already seen this day',
+    'Pray for peace in a specific place of conflict'
+  ],
+  evening: [
+    'Thank God for the mercies of today',
+    'Confess sins from today — by name, with specificity',
+    'Pray for family members, each by name',
+    'Ask God to bless those who have blessed you today',
+    'Pray for the church gathered this week',
+    'Intercede for the world — for the nations',
+    'Ask for rest and restored strength for tomorrow',
+    'Pray for someone who is sick or grieving',
+    'Pray Philippians 4:6-7 — casting anxieties, receiving peace',
+    'Thank God for a specific answered prayer',
+    'Ask God to show you what He did through you today',
+    'Pray for friends who walked through hard things today'
+  ],
+  night: [
+    'Commit the night to God; pray Psalm 4:8',
+    'Confess and release the day — nothing hidden',
+    'Pray for those who cannot sleep — the anxious, grieving, persecuted',
+    'Thank God for preservation through the day',
+    'Ask the Spirit to search your heart as you rest',
+    'Pray for sweet, God-given rest',
+    'Intercede for those keeping watch through the night',
+    'Pray for dreams that honor God; protection from the evil one',
+    'Commit tomorrow into His hands before it comes',
+    'Thank God for the end of another day of grace',
+    'Pray Simeon\'s song — "now let your servant depart in peace"',
+    'Ask for a heart that rises with praise tomorrow'
+  ]
+};
+
+function timeOfDayCategory(hhmm) {
+  if (!hhmm) {
+    const h = new Date().getHours();
+    if (h < 11) return 'morning';
+    if (h < 15) return 'midday';
+    if (h < 21) return 'evening';
+    return 'night';
+  }
+  const [h] = hhmm.split(':').map(Number);
+  if (h < 11) return 'morning';
+  if (h < 15) return 'midday';
+  if (h < 21) return 'evening';
+  return 'night';
+}
+
+const ADORATION_POINTS = [
+  'Praise God as Creator — the One who spoke galaxies into being',
+  'Adore Him as the great I AM — self-existent, needing nothing',
+  'Worship the Father, Son, and Spirit — one God in three persons',
+  'Praise Christ as the Lamb who was slain and now reigns',
+  'Adore the Lord for His steadfast love that endures forever',
+  'Praise God for His holiness — high and lifted up',
+  'Worship Him as Shepherd, Rock, Refuge, and Fortress',
+  'Adore the Lord for His wisdom — His judgments unsearchable',
+  'Praise Christ as the Alpha and the Omega',
+  'Worship God as Sovereign over all kingdoms and times',
+  'Adore the Lord whose mercies are new every morning',
+  'Praise Him for His faithfulness — from generation to generation'
+];
+
+const CONFESSION_POINTS = [
+  'Confess pride — where you trusted yourself more than God',
+  'Confess wasted time — hours given to distraction instead of calling',
+  'Confess bitterness — grudges held against others',
+  'Confess lust of the eyes and flesh — receive Christ\'s cleansing',
+  'Confess anxiety — places you refused to trust God\'s providence',
+  'Confess harsh words — or words left unspoken in love',
+  'Confess neglect of Scripture and prayer',
+  'Confess envy — resentment at another\'s blessing',
+  'Confess self-righteousness — looking down on others',
+  'Confess fear of man — choosing approval over obedience',
+  'Confess laziness in the good works God prepared for you',
+  'Confess unbelief — places your heart says "God cannot"'
+];
+
+const THANKSGIVING_POINTS = [
+  'Thank God for the gift of a new day — His mercies are fresh',
+  'Give thanks for the cross — sins forgiven, adoption secured',
+  'Thank Him for family and those who love you',
+  'Give thanks for food, shelter, and daily provision',
+  'Thank the Lord for the mind He gave you — for learning',
+  'Give thanks for the local church and means of grace',
+  'Thank Him for Scripture — a lamp to your feet',
+  'Give thanks for answered prayers from weeks and years past',
+  'Thank God for friends who sharpen you as iron sharpens iron',
+  'Give thanks for health, for strength, for breath itself',
+  'Thank Him for trials that have produced endurance',
+  'Give thanks for the Holy Spirit — Comforter, Helper, Guide'
+];
+
+const SUPPLICATION_POINTS = [
+  'Ask for wisdom in decisions facing you this week',
+  'Pray for the salvation of someone far from God',
+  'Ask for grace to kill a besetting sin',
+  'Pray for endurance in study and faithfulness in work',
+  'Ask the Spirit to conform you more to the image of Christ',
+  'Pray for courage to speak the gospel today',
+  'Ask for a heart that delights in God above all else',
+  'Pray for physical healing where it is needed',
+  'Ask for protection from the schemes of the evil one',
+  'Pray for humility — to esteem others above yourself',
+  'Ask for clarity in calling and next steps',
+  'Pray for a deeper hunger for God\'s Word'
+];
+
+const PEOPLE_POINTS = [
+  'Pray for their salvation and deepening faith',
+  'Ask God to draw them into His Word daily',
+  'Pray for physical and emotional health',
+  'Ask for protection over their mind from lies and fear',
+  'Pray that God would surround them with godly friends',
+  'Ask for wisdom in their current decisions',
+  'Pray for peace in their relationships',
+  'Ask God to provide for their needs',
+  'Pray for endurance in whatever trial they face',
+  'Ask that they would know how deeply they are loved by God',
+  'Pray for their joy to be rooted in Christ',
+  'Ask God to use them for His kingdom purposes'
+];
+
+const WORLD_POINTS = [
+  'Pray for gospel workers laboring in hard places',
+  'Ask God to raise up indigenous church leaders',
+  'Pray for Bible translation into every tongue',
+  'Ask for protection for persecuted believers',
+  'Pray for open doors where the gospel is restricted',
+  'Ask God to soften hearts closed to Christ',
+  'Pray for justice for the oppressed and trafficked',
+  'Ask for peace in regions torn by war and conflict',
+  'Pray for the fatherless and the widow',
+  'Ask God to supply food and clean water where scarce',
+  'Pray for Christian families to stand firm',
+  'Ask God to be glorified among the nations'
+];
+
+// Unreached people groups — rotates through a larger pool
+const UNREACHED_PEOPLES = [
+  { name: 'Somali', region: 'Horn of Africa', note: 'Largely unreached; pray for gospel witness amid instability' },
+  { name: 'Uyghur', region: 'Western China', note: 'Facing persecution; pray for hope and freedom in Christ' },
+  { name: 'Bengali Muslims', region: 'Bangladesh', note: 'Pray for gospel seed among 150+ million' },
+  { name: 'Pashtun', region: 'Afghanistan / Pakistan', note: 'Pray for peace and the King of kings to be known' },
+  { name: 'Berber / Amazigh', region: 'North Africa', note: 'Pray for the ancient peoples of the Maghreb' },
+  { name: 'Japanese', region: 'Japan', note: 'Less than 1% Christian; pray for revival' },
+  { name: 'Thai', region: 'Thailand', note: 'Buddhist-majority; pray for gospel witness' },
+  { name: 'Hui', region: 'Central China', note: 'Pray for the Muslim Chinese to meet Christ' },
+  { name: 'Kurdish', region: 'Turkey / Iraq / Syria / Iran', note: 'Pray for peace and open hearts' },
+  { name: 'Rohingya', region: 'Myanmar / Bangladesh', note: 'Displaced and suffering; pray for comfort and hope' },
+  { name: 'Turkmen', region: 'Turkmenistan', note: 'Restricted access; pray for underground believers' },
+  { name: 'Fulani', region: 'West & Central Africa', note: 'Nomadic peoples; pray for laborers to reach them' },
+  { name: 'Tibetan Buddhists', region: 'Tibet / Himalayas', note: 'Pray for light to shine in high places' },
+  { name: 'Persian / Farsi', region: 'Iran', note: 'Underground church is growing; pray for boldness' },
+  { name: 'Vietnamese', region: 'Vietnam', note: 'Pray for house churches and religious freedom' },
+  { name: 'Sindhi', region: 'Pakistan', note: 'Pray for the gospel among 30+ million' },
+  { name: 'Yemeni Arabs', region: 'Yemen', note: 'War-torn; pray for peace and the Prince of Peace' },
+  { name: 'Malay', region: 'Malaysia', note: 'Pray for gospel witness in a Muslim-majority nation' },
+  { name: 'Uzbek', region: 'Uzbekistan', note: 'Pray for gospel breakthroughs in Central Asia' },
+  { name: 'Hindi-speaking Hindus', region: 'North India', note: 'Pray for the hundreds of millions who have never heard' }
+];
+
+// ─── Scripture Library ───
+// Pool of 50 verses for daily prayer. Each slot picks independently.
+// Custom user-added verses are merged in at runtime from state.customScriptures.
+
+const SCRIPTURE_LIBRARY = [
+  // ── Pauline Prayers ──
+  { id: 'eph-1-17', section: 'Pauline Prayers', ref: 'Ephesians 1:17-19', text: 'That the God of our Lord Jesus Christ, the Father of glory, may give you the Spirit of wisdom and of revelation in the knowledge of him, having the eyes of your hearts enlightened, that you may know what is the hope to which he has called you, what are the riches of his glorious inheritance in the saints, and what is the immeasurable greatness of his power toward us who believe.' },
+  { id: 'eph-3-16', section: 'Pauline Prayers', ref: 'Ephesians 3:16-19', text: 'That according to the riches of his glory he may grant you to be strengthened with power through his Spirit in your inner being, so that Christ may dwell in your hearts through faith — that you, being rooted and grounded in love, may have strength to comprehend with all the saints what is the breadth and length and height and depth, and to know the love of Christ that surpasses knowledge, that you may be filled with all the fullness of God.' },
+  { id: 'phil-1-9', section: 'Pauline Prayers', ref: 'Philippians 1:9-11', text: 'That your love may abound more and more, with knowledge and all discernment, so that you may approve what is excellent, and so be pure and blameless for the day of Christ, filled with the fruit of righteousness that comes through Jesus Christ, to the glory and praise of God.' },
+  { id: 'col-1-9', section: 'Pauline Prayers', ref: 'Colossians 1:9-12', text: 'That you may be filled with the knowledge of his will in all spiritual wisdom and understanding, so as to walk in a manner worthy of the Lord, fully pleasing to him: bearing fruit in every good work and increasing in the knowledge of God; being strengthened with all power, according to his glorious might, for all endurance and patience with joy.' },
+  { id: 'rom-15-5',  section: 'Pauline Prayers', ref: 'Romans 15:5-6',   text: 'May the God of endurance and encouragement grant you to live in such harmony with one another, in accord with Christ Jesus, that together you may with one voice glorify the God and Father of our Lord Jesus Christ.' },
+  { id: 'rom-15-13', section: 'Pauline Prayers', ref: 'Romans 15:13',    text: 'May the God of hope fill you with all joy and peace in believing, so that by the power of the Holy Spirit you may abound in hope.' },
+  { id: '2th-1-11',  section: 'Pauline Prayers', ref: '2 Thessalonians 1:11-12', text: 'May our God make you worthy of his calling and may fulfill every resolve for good and every work of faith by his power, so that the name of our Lord Jesus may be glorified in you, and you in him, according to the grace of our God and the Lord Jesus Christ.' },
+  { id: '2th-2-16',  section: 'Pauline Prayers', ref: '2 Thessalonians 2:16-17', text: 'May our Lord Jesus Christ himself, and God our Father, who loved us and gave us eternal comfort and good hope through grace, comfort your hearts and establish them in every good work and word.' },
+  { id: '2th-3-5',   section: 'Pauline Prayers', ref: '2 Thessalonians 3:5',     text: 'May the Lord direct your hearts to the love of God and to the steadfastness of Christ.' },
+  { id: '1th-3-12',  section: 'Pauline Prayers', ref: '1 Thessalonians 3:12-13', text: 'May the Lord make you increase and abound in love for one another and for all, as we do for you, so that he may establish your hearts blameless in holiness before our God and Father, at the coming of our Lord Jesus with all his saints.' },
+  { id: '1th-5-23',  section: 'Pauline Prayers', ref: '1 Thessalonians 5:23',    text: 'Now may the God of peace himself sanctify you completely, and may your whole spirit and soul and body be kept blameless at the coming of our Lord Jesus Christ.' },
+  { id: '1tim-2-1',  section: 'Pauline Prayers', ref: '1 Timothy 2:1-4',         text: 'First of all, then, I urge that supplications, prayers, intercessions, and thanksgivings be made for all people, for kings and all who are in high positions, that we may lead a peaceful and quiet life, godly and dignified in every way. This is good, and it is pleasing in the sight of God our Savior, who desires all people to be saved and to come to the knowledge of the truth.' },
+  { id: 'phm-1-6',   section: 'Pauline Prayers', ref: 'Philemon 1:6',            text: 'And I pray that the sharing of your faith may become effective for the full knowledge of every good thing that is in us for the sake of Christ.' },
+
+  // ── Non-Pauline NT Prayers & Benedictions ──
+  { id: 'heb-13-20', section: 'New Testament', ref: 'Hebrews 13:20-21', text: 'Now may the God of peace who brought again from the dead our Lord Jesus, the great shepherd of the sheep, by the blood of the eternal covenant, equip you with everything good that you may do his will, working in us that which is pleasing in his sight, through Jesus Christ, to whom be glory forever and ever. Amen.' },
+  { id: 'jude-24',   section: 'New Testament', ref: 'Jude 24-25',       text: 'Now to him who is able to keep you from stumbling and to present you blameless before the presence of his glory with great joy, to the only God, our Savior, through Jesus Christ our Lord, be glory, majesty, dominion, and authority, before all time and now and forever. Amen.' },
+  { id: '1pet-5-10', section: 'New Testament', ref: '1 Peter 5:10',     text: 'And after you have suffered a little while, the God of all grace, who has called you to his eternal glory in Christ, will himself restore, confirm, strengthen, and establish you.' },
+  { id: '2pet-1-2',  section: 'New Testament', ref: '2 Peter 1:2',      text: 'May grace and peace be multiplied to you in the knowledge of God and of Jesus our Lord.' },
+  { id: 'rev-22-20', section: 'New Testament', ref: 'Revelation 22:20-21', text: 'He who testifies to these things says, "Surely I am coming soon." Amen. Come, Lord Jesus! The grace of the Lord Jesus be with all. Amen.' },
+  { id: 'matt-6-9',  section: 'New Testament', ref: 'Matthew 6:9-13',   text: 'Our Father in heaven, hallowed be your name. Your kingdom come, your will be done, on earth as it is in heaven. Give us this day our daily bread, and forgive us our debts, as we also have forgiven our debtors. And lead us not into temptation, but deliver us from evil.' },
+  { id: 'john-17-15', section: 'New Testament', ref: 'John 17:15-17',    text: 'I do not ask that you take them out of the world, but that you keep them from the evil one. They are not of the world, just as I am not of the world. Sanctify them in the truth; your word is truth.' },
+
+  // ── Psalms of Prayer ──
+  { id: 'ps-5-1',    section: 'Psalms', ref: 'Psalm 5:1-3',    text: 'Give ear to my words, O Lord; consider my groaning. Give attention to the sound of my cry, my King and my God, for to you do I pray. O Lord, in the morning you hear my voice; in the morning I prepare a sacrifice for you and watch.' },
+  { id: 'ps-19-14',  section: 'Psalms', ref: 'Psalm 19:14',    text: 'Let the words of my mouth and the meditation of my heart be acceptable in your sight, O Lord, my rock and my redeemer.' },
+  { id: 'ps-23',     section: 'Psalms', ref: 'Psalm 23:1-6',   text: 'The Lord is my shepherd; I shall not want. He makes me lie down in green pastures. He leads me beside still waters. He restores my soul. He leads me in paths of righteousness for his name\'s sake. Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me; your rod and your staff, they comfort me.' },
+  { id: 'ps-25-4',   section: 'Psalms', ref: 'Psalm 25:4-5',   text: 'Make me to know your ways, O Lord; teach me your paths. Lead me in your truth and teach me, for you are the God of my salvation; for you I wait all the day long.' },
+  { id: 'ps-27-4',   section: 'Psalms', ref: 'Psalm 27:4',     text: 'One thing have I asked of the Lord, that will I seek after: that I may dwell in the house of the Lord all the days of my life, to gaze upon the beauty of the Lord and to inquire in his temple.' },
+  { id: 'ps-32-8',   section: 'Psalms', ref: 'Psalm 32:8',     text: 'I will instruct you and teach you in the way you should go; I will counsel you with my eye upon you.' },
+  { id: 'ps-42-1',   section: 'Psalms', ref: 'Psalm 42:1-2',   text: 'As a deer pants for flowing streams, so pants my soul for you, O God. My soul thirsts for God, for the living God. When shall I come and appear before God?' },
+  { id: 'ps-46-1',   section: 'Psalms', ref: 'Psalm 46:1',     text: 'God is our refuge and strength, a very present help in trouble.' },
+  { id: 'ps-51-10',  section: 'Psalms', ref: 'Psalm 51:10-12', text: 'Create in me a clean heart, O God, and renew a right spirit within me. Cast me not away from your presence, and take not your Holy Spirit from me. Restore to me the joy of your salvation, and uphold me with a willing spirit.' },
+  { id: 'ps-63-1',   section: 'Psalms', ref: 'Psalm 63:1-4',   text: 'O God, you are my God; earnestly I seek you; my soul thirsts for you; my flesh faints for you, as in a dry and weary land where there is no water. So I have looked upon you in the sanctuary, beholding your power and glory. Because your steadfast love is better than life, my lips will praise you.' },
+  { id: 'ps-86-11',  section: 'Psalms', ref: 'Psalm 86:11',    text: 'Teach me your way, O Lord, that I may walk in your truth; unite my heart to fear your name.' },
+  { id: 'ps-90-14',  section: 'Psalms', ref: 'Psalm 90:12,14', text: 'So teach us to number our days that we may get a heart of wisdom. Satisfy us in the morning with your steadfast love, that we may rejoice and be glad all our days.' },
+  { id: 'ps-103-1',  section: 'Psalms', ref: 'Psalm 103:1-5',  text: 'Bless the Lord, O my soul, and all that is within me, bless his holy name! Bless the Lord, O my soul, and forget not all his benefits, who forgives all your iniquity, who heals all your diseases, who redeems your life from the pit, who crowns you with steadfast love and mercy.' },
+  { id: 'ps-119-18', section: 'Psalms', ref: 'Psalm 119:18',   text: 'Open my eyes, that I may behold wondrous things out of your law.' },
+  { id: 'ps-121-1',  section: 'Psalms', ref: 'Psalm 121:1-2',  text: 'I lift up my eyes to the hills. From where does my help come? My help comes from the Lord, who made heaven and earth.' },
+  { id: 'ps-139-23', section: 'Psalms', ref: 'Psalm 139:23-24', text: 'Search me, O God, and know my heart! Try me and know my thoughts! And see if there be any grievous way in me, and lead me in the way everlasting.' },
+  { id: 'ps-143-8',  section: 'Psalms', ref: 'Psalm 143:8,10', text: 'Let me hear in the morning of your steadfast love, for in you I trust. Make me know the way I should go, for to you I lift up my soul. Teach me to do your will, for you are my God! Let your good Spirit lead me on level ground!' },
+
+  // ── Old Testament Prayers & Promises ──
+  { id: 'num-6-24',  section: 'Old Testament', ref: 'Numbers 6:24-26',  text: 'The Lord bless you and keep you; the Lord make his face to shine upon you and be gracious to you; the Lord lift up his countenance upon you and give you peace.' },
+  { id: '1ch-29-11', section: 'Old Testament', ref: '1 Chronicles 29:11-13', text: 'Yours, O Lord, is the greatness and the power and the glory and the victory and the majesty, for all that is in the heavens and in the earth is yours. Yours is the kingdom, O Lord, and you are exalted as head above all. Both riches and honor come from you, and you rule over all.' },
+  { id: '2ch-20-12', section: 'Old Testament', ref: '2 Chronicles 20:12', text: 'O our God, will you not execute judgment on them? For we are powerless against this great horde that is coming against us. We do not know what to do, but our eyes are on you.' },
+  { id: 'isa-26-3',  section: 'Old Testament', ref: 'Isaiah 26:3',       text: 'You keep him in perfect peace whose mind is stayed on you, because he trusts in you.' },
+  { id: 'isa-40-31', section: 'Old Testament', ref: 'Isaiah 40:31',      text: 'They who wait for the Lord shall renew their strength; they shall mount up with wings like eagles; they shall run and not be weary; they shall walk and not faint.' },
+  { id: 'isa-55-6',  section: 'Old Testament', ref: 'Isaiah 55:6-7',     text: 'Seek the Lord while he may be found; call upon him while he is near; let the wicked forsake his way, and the unrighteous man his thoughts; let him return to the Lord, that he may have compassion on him, and to our God, for he will abundantly pardon.' },
+  { id: 'jer-29-11', section: 'Old Testament', ref: 'Jeremiah 29:11-13', text: 'For I know the plans I have for you, declares the Lord, plans for welfare and not for evil, to give you a future and a hope. Then you will call upon me and come and pray to me, and I will hear you. You will seek me and find me, when you seek me with all your heart.' },
+  { id: 'jer-33-3',  section: 'Old Testament', ref: 'Jeremiah 33:3',     text: 'Call to me and I will answer you, and will tell you great and hidden things that you have not known.' },
+  { id: 'lam-3-22',  section: 'Old Testament', ref: 'Lamentations 3:22-23', text: 'The steadfast love of the Lord never ceases; his mercies never come to an end; they are new every morning; great is your faithfulness.' },
+  { id: 'dan-9-18',  section: 'Old Testament', ref: 'Daniel 9:18-19',    text: 'We do not present our pleas before you because of our righteousness, but because of your great mercy. O Lord, hear; O Lord, forgive. O Lord, pay attention and act. Delay not, for your own sake, O my God.' },
+  { id: 'hab-3-17',  section: 'Old Testament', ref: 'Habakkuk 3:17-18',  text: 'Though the fig tree should not blossom, nor fruit be on the vines, the produce of the olive fail and the fields yield no food, the flock be cut off from the fold and there be no herd in the stalls, yet I will rejoice in the Lord; I will take joy in the God of my salvation.' },
+
+  // ── Wisdom Literature ──
+  { id: 'prov-3-5',  section: 'Wisdom', ref: 'Proverbs 3:5-6',   text: 'Trust in the Lord with all your heart, and do not lean on your own understanding. In all your ways acknowledge him, and he will make straight your paths.' },
+  { id: 'ecc-3-1',   section: 'Wisdom', ref: 'Ecclesiastes 3:1', text: 'For everything there is a season, and a time for every matter under heaven.' }
+];
+
+// Backward-compat alias — older code references APOSTOLIC_PRAYERS
+const APOSTOLIC_PRAYERS = SCRIPTURE_LIBRARY;
+
+// Book name → YouVersion abbreviation (for building deep-links)
+const YOUVERSION_BOOK_MAP = {
+  'genesis':'GEN','exodus':'EXO','leviticus':'LEV','numbers':'NUM','deuteronomy':'DEU',
+  'joshua':'JOS','judges':'JDG','ruth':'RUT','1 samuel':'1SA','2 samuel':'2SA',
+  '1 kings':'1KI','2 kings':'2KI','1 chronicles':'1CH','2 chronicles':'2CH','ezra':'EZR',
+  'nehemiah':'NEH','esther':'EST','job':'JOB','psalm':'PSA','psalms':'PSA','proverbs':'PRO',
+  'ecclesiastes':'ECC','song of solomon':'SNG','song of songs':'SNG','isaiah':'ISA',
+  'jeremiah':'JER','lamentations':'LAM','ezekiel':'EZK','daniel':'DAN','hosea':'HOS',
+  'joel':'JOL','amos':'AMO','obadiah':'OBA','jonah':'JON','micah':'MIC','nahum':'NAM',
+  'habakkuk':'HAB','zephaniah':'ZEP','haggai':'HAG','zechariah':'ZEC','malachi':'MAL',
+  'matthew':'MAT','mark':'MRK','luke':'LUK','john':'JHN','acts':'ACT','romans':'ROM',
+  '1 corinthians':'1CO','2 corinthians':'2CO','galatians':'GAL','ephesians':'EPH',
+  'philippians':'PHP','colossians':'COL','1 thessalonians':'1TH','2 thessalonians':'2TH',
+  '1 timothy':'1TI','2 timothy':'2TI','titus':'TIT','philemon':'PHM','hebrews':'HEB',
+  'james':'JAS','1 peter':'1PE','2 peter':'2PE','1 john':'1JN','2 john':'2JN','3 john':'3JN',
+  'jude':'JUD','revelation':'REV'
+};
+
+function parseReference(ref) {
+  // "Ephesians 1:17-19" → { book: 'ephesians', chapter: 1, verse: 17 }
+  // Handles "1 Thessalonians 3:12-13", "Psalm 139:23,24", etc.
+  const m = ref.match(/^((?:\d\s)?[A-Za-z ]+?)\s+(\d+):(\d+)/);
+  if (!m) return null;
+  return { book: m[1].trim().toLowerCase(), chapter: parseInt(m[2], 10), verse: parseInt(m[3], 10) };
+}
+
+function youVersionUrl(ref) {
+  const parsed = parseReference(ref);
+  if (!parsed) return 'https://www.bible.com/';
+  const abbr = YOUVERSION_BOOK_MAP[parsed.book];
+  if (!abbr) return 'https://www.bible.com/';
+  // 59 = ESV in YouVersion
+  return 'https://www.bible.com/bible/59/' + abbr + '.' + parsed.chapter + '.' + parsed.verse + '.ESV';
+}
+
+function getFullScripturePool() {
+  const custom = (state.customScriptures || []).map(c => ({ ...c, section: c.section || 'Custom' }));
+  return [...SCRIPTURE_LIBRARY, ...custom];
+}
+
+function todayKey() { return new Date().toISOString().slice(0,10); }
+function dayIndex() { return new Date().getDay(); }
+function yesterdayKey() { const d = new Date(); d.setDate(d.getDate() - 1); return d.toISOString().slice(0,10); }
+function escapeHtml(s) { return (s||'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid() { return Math.random().toString(36).slice(2,10); }
+function relativeDate(iso) {
+  if (!iso) return '—';
+  const d = new Date(iso); const now = new Date();
+  const diff = Math.floor((now - d) / 86400000);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  if (diff < 7) return diff + ' days ago';
+  if (diff < 30) return Math.floor(diff/7) + 'w ago';
+  return Math.floor(diff/30) + 'mo ago';
+}
+function formatTime12(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  const ampm = h >= 12 ? 'PM' : 'AM';
+  const h12 = h % 12 === 0 ? 12 : h % 12;
+  return { main: h12 + ':' + String(m).padStart(2,'0'), ampm };
+}
+function minutesSinceMidnight(hhmm) {
+  const [h, m] = hhmm.split(':').map(Number);
+  return h * 60 + m;
+}
+function nowMinutes() { const d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+
+// Deterministic daily random — same answer all day, different each day
+function dailySeed(salt = '') {
+  const s = todayKey() + '_' + salt;
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0);
+}
+function dailyPick(arr, salt = '') {
+  return arr[dailySeed(salt) % arr.length];
+}
+function dailyPickN(arr, n, salt = '') {
+  // Stable shuffle using daily seed, return first n
+  const seed = dailySeed(salt);
+  const indexed = arr.map((v, i) => ({ v, k: ((seed ^ (i * 2654435761)) >>> 0) }));
+  indexed.sort((a, b) => a.k - b.k);
+  return indexed.slice(0, n).map(x => x.v);
+}
+
+// Resolve a source type to display content for an hour or trigger
+function resolveSource(source, hour) {
+  if (!source || source === 'custom') {
+    return { body: hour?.body || '', summary: hour?.body || '' };
+  }
+  if (source === 'timeOfDay') {
+    const cat = timeOfDayCategory(hour?.time);
+    const pool = TIME_OF_DAY_POINTS[cat] || TIME_OF_DAY_POINTS.morning;
+    const point = dailyPick(pool, 'tod-' + cat + '-' + (hour?.id || 'any'));
+    return { body: point, summary: point, label: cat.charAt(0).toUpperCase() + cat.slice(1) };
+  }
+  if (source === 'acts') {
+    const a = dailyPick(ADORATION_POINTS, 'acts-a');
+    const c = dailyPick(CONFESSION_POINTS, 'acts-c');
+    const t = dailyPick(THANKSGIVING_POINTS, 'acts-t');
+    const s = dailyPick(SUPPLICATION_POINTS, 'acts-s');
+    return {
+      body: 'Adoration — ' + a + '\nConfession — ' + c + '\nThanksgiving — ' + t + '\nSupplication — ' + s,
+      summary: 'Walk the ACTS prayer: adore, confess, give thanks, petition',
+      label: 'ACTS'
+    };
+  }
+  if (source === 'people') {
+    // Legacy source — fall through. The rotation is now a first-class
+    // concept rendered as auto-generated slots, not a source type.
+    return { body: hour?.body || '', summary: hour?.body || '' };
+  }
+  if (source === 'petitions') {
+    const active = (state.requests || []).filter(r => !r.answered);
+    if (active.length === 0) {
+      return { body: 'No active petitions. Add some in the Petitions tab.', summary: 'No active petitions', label: 'Petitions' };
+    }
+    const perDay = Math.max(1, Math.ceil(active.length / 7));
+    const salt = 'petitions-' + (hour?.id || 'daily');
+    const picks = dailyPickN(active, perDay, salt);
+    const lines = picks.map(r => '• ' + r.title + (r.detail ? ' — ' + r.detail : '')).join('\n');
+    const summary = picks.map(r => r.title).join(', ');
+    return { body: lines, summary: 'Petitions: ' + summary, label: 'Petitions' };
+  }
+  if (source === 'world') {
+    const group = dailyPick(UNREACHED_PEOPLES, 'unreached');
+    const points = dailyPickN(WORLD_POINTS, 3, 'world-points');
+    const body = group.name + ' (' + group.region + ') — ' + group.note + '\n\n• ' + points.join('\n• ');
+    return { body, summary: 'Pray for ' + group.name + ' and the world', label: 'World' };
+  }
+  if (source === 'scripture') {
+    const pool = getFullScripturePool();
+    if (pool.length === 0) return { body: '', summary: '', label: 'Scripture' };
+    // Salt by slot id so each prayer picks independently; stable through the day
+    const salt = 'scripture-' + (hour?.id || 'daily');
+    const prayer = dailyPick(pool, salt);
+    return {
+      body: '"' + prayer.text + '" — ' + prayer.ref,
+      summary: prayer.ref + ' — ' + prayer.text.slice(0, 80) + (prayer.text.length > 80 ? '...' : ''),
+      label: 'Scripture',
+      ref: prayer.ref,
+      openUrl: youVersionUrl(prayer.ref)
+    };
+  }
+  return { body: hour?.body || '', summary: hour?.body || '' };
+}
+
+const SOURCE_OPTIONS = [
+  { value: 'custom',    label: 'Custom text',            desc: 'Your own words below' },
+  { value: 'timeOfDay', label: 'Time-of-day prayer',     desc: 'Rotating morning / midday / evening / night points' },
+  { value: 'acts',      label: 'Daily ACTS',             desc: 'Today\'s adoration, confession, thanks, supplication' },
+  { value: 'petitions', label: 'Daily Petitions',        desc: 'Rotating subset of your active petitions' },
+  { value: 'world',     label: 'Daily World',            desc: 'Today\'s unreached people group + world points' },
+  { value: 'scripture', label: 'Daily Scripture',        desc: 'Today\'s apostolic prayer' }
+];
+
+function renderDate() {
+  const d = new Date();
+  document.getElementById('todayDate').textContent = d.toLocaleDateString('en-US', { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+}
+function renderFocus() {
+  const f = DAILY_FOCUS[dayIndex()];
+  document.getElementById('focusTheme').textContent = f.theme;
+  document.getElementById('focusVerse').textContent = '"' + f.verse + '"';
+  document.getElementById('focusRef').textContent = f.ref;
+}
+function renderStats() {
+  if (state.acts.date !== todayKey()) {
+    state.acts = { a: false, c: false, t: false, s: false, date: todayKey() };
+    saveState();
+  }
+  document.getElementById('statStreak').textContent = state.streak || 0;
+  document.getElementById('statPeople').textContent = state.people.length;
+  document.getElementById('statAnswered').textContent = state.requests.filter(r => r.answered).length;
+}
+function renderActs() {
+  const grid = document.getElementById('actsGrid');
+  grid.innerHTML = '';
+  const pointsByKey = {
+    a: dailyPick(ADORATION_POINTS, 'acts-a'),
+    c: dailyPick(CONFESSION_POINTS, 'acts-c'),
+    t: dailyPick(THANKSGIVING_POINTS, 'acts-t'),
+    s: dailyPick(SUPPLICATION_POINTS, 'acts-s')
+  };
+  ACTS_STEPS.forEach(step => {
+    const done = state.acts[step.key];
+    const point = pointsByKey[step.key];
+    const el = document.createElement('div');
+    el.className = 'acts-item' + (done ? ' done' : '');
+    el.innerHTML = `
+      <div class="letter">${step.letter}</div>
+      <div>
+        <div class="name">${step.name}</div>
+        <div class="desc">${step.desc}</div>
+        <div class="point">${escapeHtml(point)}</div>
+      </div>
+      <div class="check"></div>
+    `;
+    el.onclick = () => {
+      state.acts[step.key] = !state.acts[step.key];
+      const allDone = ACTS_STEPS.every(s => state.acts[s.key]);
+      if (allDone && state.lastPrayedDate !== todayKey()) {
+        state.streak = (state.lastPrayedDate === yesterdayKey()) ? state.streak + 1 : 1;
+        state.lastPrayedDate = todayKey();
+      }
+      saveState();
+      renderActs();
+      renderStats();
+    };
+    grid.appendChild(el);
+  });
+}
+function renderTodayPeople() {
+  const box = document.getElementById('todayPeople');
+  box.innerHTML = '';
+  if (!state.people || state.people.length === 0) {
+    box.innerHTML = '<div class="empty">No one added yet. Visit the People tab to begin.</div>';
+    return;
+  }
+  // Use today's rotation slots — same people shown in the Rule tab
+  const slots = computeDailyPeopleSlots();
+  const todaysPeopleIds = new Set();
+  slots.forEach(slot => slot.people.forEach(p => todaysPeopleIds.add(p.id)));
+
+  // Filter out anyone already prayed for today
+  const now = todayKey();
+  const todayList = state.people.filter(p =>
+    todaysPeopleIds.has(p.id) &&
+    !(p.lastPrayed && p.lastPrayed.startsWith(now))
+  );
+
+  if (todayList.length === 0) {
+    box.innerHTML = '<div class="empty" style="color:var(--gold);">✓ All of today\'s people have been prayed for.</div>';
+    return;
+  }
+  todayList.forEach(p => box.appendChild(personCard(p, true)));
+}
+
+function renderTodayPetitions() {
+  const box = document.getElementById('todayPetitions');
+  if (!box) return;
+  const active = (state.requests || []).filter(r => !r.answered);
+  if (active.length === 0) {
+    box.innerHTML = '<div class="empty">No active petitions. Add some in the Petitions tab.</div>';
+    return;
+  }
+  // Show a rotating subset — same logic as the petitions source
+  const perDay = Math.max(1, Math.ceil(active.length / 7));
+  const picks = dailyPickN(active, perDay, 'petitions-today');
+  box.innerHTML = '';
+  picks.forEach(r => {
+    const el = document.createElement('div');
+    el.className = 'list-item';
+    el.innerHTML = `
+      <div class="initial">✦</div>
+      <div class="body">
+        <div class="title">${escapeHtml(r.title)}<span class="meta">${r.urgent ? 'Urgent' : ''}</span></div>
+        ${r.detail ? `<div class="note">${escapeHtml(r.detail)}</div>` : ''}
+      </div>
+    `;
+    box.appendChild(el);
+  });
+}
+
+function personCard(p, showPrayBtn) {
+  const el = document.createElement('div');
+  el.className = 'list-item';
+  const initial = (p.name || '?').trim()[0]?.toUpperCase() || '?';
+  const lastTxt = p.lastPrayed ? 'Last · ' + relativeDate(p.lastPrayed) : 'Not yet prayed';
+  const point = dailyPick(PEOPLE_POINTS, 'person-' + p.id);
+  el.innerHTML = `
+    <div class="initial">${initial}</div>
+    <div class="body">
+      <div class="title">${escapeHtml(p.name)}<span class="meta">${lastTxt}</span></div>
+      ${p.request ? `<div class="note">${escapeHtml(p.request)}</div>` : ''}
+      <div class="daily-point"><span class="point-label">Today</span> ${escapeHtml(point)}</div>
+      ${p.tags && p.tags.length ? `<div class="tags">${p.tags.map(t=>`<span class="tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+      <div class="actions">
+        ${showPrayBtn ? `<button class="action-btn" data-act="pray" data-id="${p.id}">✓ Prayed</button>` : ''}
+        <button class="action-btn" data-act="edit-person" data-id="${p.id}">Edit</button>
+        <button class="action-btn" data-act="delete-person" data-id="${p.id}">Remove</button>
+      </div>
+    </div>
+  `;
+  return el;
+}
+
+function renderPeople() {
+  const list = document.getElementById('peopleList');
+  list.innerHTML = '';
+  if (state.people.length === 0) {
+    list.innerHTML = '<div class="empty">No people yet. Add someone to begin.</div>';
+    return;
+  }
+  state.people.forEach(p => list.appendChild(personCard(p, true)));
+}
+
+function renderRequests() {
+  const active = state.requests.filter(r => !r.answered);
+  const answered = state.requests.filter(r => r.answered);
+  const box = document.getElementById('requestsList');
+  const ans = document.getElementById('answeredList');
+  box.innerHTML = ''; ans.innerHTML = '';
+  if (active.length === 0) box.innerHTML = '<div class="empty">No petitions yet.</div>';
+  active.forEach(r => box.appendChild(requestCard(r)));
+  if (answered.length === 0) ans.innerHTML = '<div class="empty">None recorded yet.</div>';
+  answered.forEach(r => ans.appendChild(requestCard(r)));
+}
+
+function requestCard(r) {
+  const el = document.createElement('div');
+  el.className = 'list-item' + (r.answered ? ' answered' : '');
+  el.innerHTML = `
+    <div class="initial">✦</div>
+    <div class="body">
+      <div class="title">${escapeHtml(r.title)}<span class="meta">${relativeDate(r.created)}</span></div>
+      ${r.detail ? `<div class="note">${escapeHtml(r.detail)}</div>` : ''}
+      <div class="tags">
+        ${r.urgent ? '<span class="tag urgent">Urgent</span>' : ''}
+        ${r.answered ? '<span class="tag answered">Answered</span>' : ''}
+      </div>
+      <div class="actions">
+        ${!r.answered ? `<button class="action-btn" data-act="answer" data-id="${r.id}">✓ Answered</button>` : `<button class="action-btn" data-act="unanswer" data-id="${r.id}">Undo</button>`}
+        <button class="action-btn" data-act="delete-request" data-id="${r.id}">Remove</button>
+      </div>
+    </div>
+  `;
+  return el;
+}
+
+function renderJournal() {
+  const list = document.getElementById('journalList');
+  if (!list) return;
+  list.innerHTML = '';
+  const sorted = [...(state.journal || [])].sort((a,b) => (b.created||'').localeCompare(a.created||''));
+  if (sorted.length === 0) {
+    list.innerHTML = '<div class="empty">No entries yet. Write your first prayer log.</div>';
+    return;
+  }
+  sorted.forEach(j => {
+    const el = document.createElement('div');
+    el.className = 'journal-entry';
+    el.innerHTML = `
+      <div class="jhead">
+        <div class="jtitle">${escapeHtml(j.title || 'Untitled')}</div>
+        <div class="jdate">${relativeDate(j.created)}</div>
+      </div>
+      <div class="jbody">${escapeHtml(j.body || '')}</div>
+      <div class="jactions">
+        <button class="action-btn" data-act="edit-journal" data-id="${j.id}">Edit</button>
+        <button class="action-btn" data-act="delete-journal" data-id="${j.id}">Remove</button>
+      </div>
+    `;
+    list.appendChild(el);
+  });
+}
+
+function openGoodNotes() {
+  // GoodNotes URL scheme — opens the app. If not installed, fall back to App Store.
+  // The scheme goodnotes:// opens GoodNotes to its last view.
+  // Users navigate to their prayer notebook manually the first time.
+  const startedAt = Date.now();
+  const fallback = setTimeout(() => {
+    // If we're still here after 1.5s, GoodNotes probably isn't installed
+    if (Date.now() - startedAt > 1400 && !document.hidden) {
+      if (confirm('GoodNotes doesn\'t appear to be installed. Open the App Store to install it?')) {
+        window.location.href = 'https://apps.apple.com/app/goodnotes-6/id1444383602';
+      }
+    }
+  }, 1500);
+
+  // Listen for visibility change — if the app successfully opens GoodNotes,
+  // the page will hide and we can cancel the fallback
+  const onHide = () => {
+    if (document.hidden) {
+      clearTimeout(fallback);
+      document.removeEventListener('visibilitychange', onHide);
+    }
+  };
+  document.addEventListener('visibilitychange', onHide);
+
+  window.location.href = 'goodnotes://';
+}
+
+function renderWorld() {
+  // Nations subpage
+  const peopleBox = document.getElementById('unreachedBox');
+  if (peopleBox) {
+    const group = dailyPick(UNREACHED_PEOPLES, 'unreached');
+    peopleBox.innerHTML = `
+      <div class="focus-card">
+        <div class="label">People Group of the Day</div>
+        <div class="theme">${escapeHtml(group.name)}</div>
+        <div class="verse">${escapeHtml(group.note)}</div>
+        <div class="ref">${escapeHtml(group.region)}</div>
+      </div>
+    `;
+  }
+
+  const wpBox = document.getElementById('worldPoints');
+  if (wpBox) {
+    const picks = dailyPickN(WORLD_POINTS, 3, 'world-points');
+    wpBox.innerHTML = picks.map(p => `
+      <div class="prayer-point-card">
+        <div class="bullet">✦</div>
+        <div>${escapeHtml(p)}</div>
+      </div>
+    `).join('');
+  }
+
+  const list = document.getElementById('worldList');
+  if (list) {
+    list.innerHTML = '';
+    const today = dayIndex();
+    WORLD_ROTATION.forEach((w, i) => {
+      const el = document.createElement('div');
+      el.className = 'world-item' + (i === today ? ' today' : '');
+      el.innerHTML = `<div class="day">${w.day}</div><div class="region">${w.region}</div>`;
+      list.appendChild(el);
+    });
+  }
+
+  // Today subpage — verse of the day + slot picks
+  const votd = document.getElementById('verseOfDay');
+  if (votd) {
+    const pool = getFullScripturePool();
+    if (pool.length === 0) {
+      votd.innerHTML = '<div class="empty">No verses in library.</div>';
+    } else {
+      const verse = dailyPick(pool, 'verse-of-day');
+      votd.innerHTML = renderScriptureCard(verse);
+    }
+  }
+
+  const todayPicks = document.getElementById('todayScripturePicks');
+  if (todayPicks) {
+    // Find all slots with 'scripture' source, resolve each
+    const scriptureSlots = state.hours.filter(h => h.enabled && h.source === 'scripture');
+    if (scriptureSlots.length === 0) {
+      todayPicks.innerHTML = '<div class="empty">No prayer slots are linked to Daily Scripture. Add one in the Rule tab.</div>';
+    } else {
+      todayPicks.innerHTML = '';
+      scriptureSlots.forEach(slot => {
+        const resolved = resolveSource('scripture', slot);
+        const verse = { ref: resolved.ref, text: resolved.body.replace(/^"|" — .*$/g, '').replace(/" — .+$/, '').replace(/^"/, '') };
+        // Cleaner: pull directly from the pool
+        const pool = getFullScripturePool();
+        const salt = 'scripture-' + slot.id;
+        const picked = dailyPick(pool, salt);
+        const label = slot.kind === 'event'
+          ? '⚡ ' + (slot.title || 'Action')
+          : (slot.time ? formatTime12(slot.time).main + ' ' + formatTime12(slot.time).ampm + ' — ' + slot.title : slot.title);
+        const el = document.createElement('div');
+        el.innerHTML = `
+          <div class="slot-label">${escapeHtml(label)}</div>
+          ${renderScriptureCard(picked)}
+        `;
+        todayPicks.appendChild(el);
+      });
+    }
+  }
+
+  // Library subpage — full pool grouped by section, collapsible
+  const libList = document.getElementById('libraryList');
+  if (libList) {
+    libList.innerHTML = '';
+    const pool = getFullScripturePool();
+    const bySection = {};
+    pool.forEach(v => {
+      const s = v.section || 'Other';
+      if (!bySection[s]) bySection[s] = [];
+      bySection[s].push(v);
+    });
+    const sectionOrder = ['Pauline Prayers', 'New Testament', 'Psalms', 'Old Testament', 'Wisdom', 'Custom', 'Other'];
+    if (!state.collapsedSections) state.collapsedSections = {};
+    sectionOrder.forEach(s => {
+      if (!bySection[s]) return;
+      // Default collapsed unless explicitly opened
+      const collapsed = state.collapsedSections[s] !== false;
+      const header = document.createElement('div');
+      header.className = 'collapsible-header';
+      header.innerHTML = `
+        <span class="caret">${collapsed ? '▸' : '▾'}</span>
+        <span class="title">${escapeHtml(s)}</span>
+        <span class="count">${bySection[s].length}</span>
+      `;
+      header.onclick = () => {
+        state.collapsedSections[s] = !collapsed;
+        saveState();
+        renderWorld();
+      };
+      libList.appendChild(header);
+      if (!collapsed) {
+        bySection[s].forEach(v => {
+          const wrap = document.createElement('div');
+          wrap.innerHTML = renderScriptureCard(v);
+          libList.appendChild(wrap.firstElementChild);
+        });
+      }
+    });
+
+    // ESV attribution at the bottom (required by Crossway license terms)
+    const attribution = document.createElement('div');
+    attribution.className = 'esv-attribution';
+    attribution.innerHTML = `Scripture quotations are from the ESV® Bible (The Holy Bible, English Standard Version®), © 2001 by Crossway, a publishing ministry of Good News Publishers. Used by permission. All rights reserved. Visit <a href="https://www.esv.org" target="_blank" rel="noopener">esv.org</a>.`;
+    libList.appendChild(attribution);
+  }
+
+  // Add subpage — list of custom verses
+  const customBox = document.getElementById('customList');
+  if (customBox) {
+    customBox.innerHTML = '';
+    const custom = state.customScriptures || [];
+    if (custom.length === 0) {
+      customBox.innerHTML = '<div class="empty">No custom verses yet.</div>';
+    } else {
+      custom.forEach(v => {
+        const el = document.createElement('div');
+        el.innerHTML = renderScriptureCard(v, true);
+        customBox.appendChild(el.firstElementChild);
+      });
+    }
+  }
+}
+
+function renderScriptureCard(verse, removable = false) {
+  if (!verse) return '';
+  const url = youVersionUrl(verse.ref);
+  const removeBtn = removable
+    ? `<button class="action-btn" style="margin-top:8px;" onclick="removeCustomScripture('${verse.id}'); event.stopPropagation();">Remove</button>`
+    : '';
+  return `
+    <div class="scripture-card" onclick="window.location.href='${url}'" style="cursor:pointer;">
+      <div class="text">"${escapeHtml(verse.text)}"</div>
+      <div class="ref">${escapeHtml(verse.ref)}</div>
+      ${removeBtn}
+    </div>
+  `;
+}
+
+// ─── Bible book / chapter structure for the verse picker ───
+// Chapter counts for all 66 Protestant canon books. We don't ship verse
+// counts per chapter — the picker accepts any number and trusts the user.
+const BIBLE_BOOKS = [
+  {n:'Genesis',c:50},{n:'Exodus',c:40},{n:'Leviticus',c:27},{n:'Numbers',c:36},{n:'Deuteronomy',c:34},
+  {n:'Joshua',c:24},{n:'Judges',c:21},{n:'Ruth',c:4},{n:'1 Samuel',c:31},{n:'2 Samuel',c:24},
+  {n:'1 Kings',c:22},{n:'2 Kings',c:25},{n:'1 Chronicles',c:29},{n:'2 Chronicles',c:36},{n:'Ezra',c:10},
+  {n:'Nehemiah',c:13},{n:'Esther',c:10},{n:'Job',c:42},{n:'Psalm',c:150},{n:'Proverbs',c:31},
+  {n:'Ecclesiastes',c:12},{n:'Song of Solomon',c:8},{n:'Isaiah',c:66},{n:'Jeremiah',c:52},{n:'Lamentations',c:5},
+  {n:'Ezekiel',c:48},{n:'Daniel',c:12},{n:'Hosea',c:14},{n:'Joel',c:3},{n:'Amos',c:9},
+  {n:'Obadiah',c:1},{n:'Jonah',c:4},{n:'Micah',c:7},{n:'Nahum',c:3},{n:'Habakkuk',c:3},
+  {n:'Zephaniah',c:3},{n:'Haggai',c:2},{n:'Zechariah',c:14},{n:'Malachi',c:4},
+  {n:'Matthew',c:28},{n:'Mark',c:16},{n:'Luke',c:24},{n:'John',c:21},{n:'Acts',c:28},
+  {n:'Romans',c:16},{n:'1 Corinthians',c:16},{n:'2 Corinthians',c:13},{n:'Galatians',c:6},{n:'Ephesians',c:6},
+  {n:'Philippians',c:4},{n:'Colossians',c:4},{n:'1 Thessalonians',c:5},{n:'2 Thessalonians',c:3},
+  {n:'1 Timothy',c:6},{n:'2 Timothy',c:4},{n:'Titus',c:3},{n:'Philemon',c:1},{n:'Hebrews',c:13},
+  {n:'James',c:5},{n:'1 Peter',c:5},{n:'2 Peter',c:3},{n:'1 John',c:5},{n:'2 John',c:1},
+  {n:'3 John',c:1},{n:'Jude',c:1},{n:'Revelation',c:22}
+];
+
+function populateBookPicker() {
+  const sel = document.getElementById('pickBook');
+  if (!sel || sel.dataset.populated) return;
+  BIBLE_BOOKS.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.n;
+    opt.textContent = b.n;
+    sel.appendChild(opt);
+  });
+  sel.dataset.populated = '1';
+}
+
+function onPickBookChange() {
+  const bookName = document.getElementById('pickBook').value;
+  const chapSel = document.getElementById('pickChapter');
+  chapSel.innerHTML = '<option value="">— Choose a chapter —</option>';
+  if (!bookName) { chapSel.disabled = true; return; }
+  const book = BIBLE_BOOKS.find(b => b.n === bookName);
+  if (!book) return;
+  for (let i = 1; i <= book.c; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = i;
+    chapSel.appendChild(opt);
+  }
+  chapSel.disabled = false;
+}
+
+function onPickChapterChange() {
+  // Reset verse fields when chapter changes
+  document.getElementById('pickVerseStart').value = '';
+  document.getElementById('pickVerseEnd').value = '';
+}
+
+function buildPickedReference() {
+  const book = document.getElementById('pickBook').value;
+  const chapter = document.getElementById('pickChapter').value;
+  const vStart = document.getElementById('pickVerseStart').value;
+  const vEnd = document.getElementById('pickVerseEnd').value;
+  if (!book || !chapter || !vStart) return null;
+  let ref = book + ' ' + chapter + ':' + vStart;
+  if (vEnd && parseInt(vEnd) > parseInt(vStart)) ref += '-' + vEnd;
+  return ref;
+}
+
+async function fetchPickedVerse() {
+  const ref = buildPickedReference();
+  const preview = document.getElementById('pickerPreview');
+  if (!ref) {
+    preview.innerHTML = '<div class="empty">Pick a book, chapter, and verse first.</div>';
+    return;
+  }
+
+  const token = (state.esvApiToken || '').trim();
+
+  if (token) {
+    // Try the ESV API
+    preview.innerHTML = '<div class="empty">Fetching from ESV...</div>';
+    try {
+      const url = 'https://api.esv.org/v3/passage/text/?q=' + encodeURIComponent(ref) +
+        '&include-headings=false&include-footnotes=false&include-verse-numbers=false' +
+        '&include-short-copyright=false&include-passage-references=false';
+      const res = await fetch(url, { headers: { 'Authorization': 'Token ' + token } });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        throw new Error('HTTP ' + res.status + (errText ? ': ' + errText.slice(0, 200) : ''));
+      }
+      const data = await res.json();
+      const passages = data.passages || [];
+      if (passages.length === 0 || !passages[0].trim()) throw new Error('No passage returned');
+      const text = passages[0].trim().replace(/\s+/g, ' ');
+      const newVerse = {
+        id: 'custom-' + uid(),
+        section: 'Custom',
+        ref: data.canonical || ref,
+        text: text
+      };
+      // Auto-save
+      if (!state.customScriptures) state.customScriptures = [];
+      state.customScriptures.push(newVerse);
+      saveState();
+      preview.innerHTML = `
+        <div class="scripture-card">
+          <div class="text">"${escapeHtml(text)}"</div>
+          <div class="ref">${escapeHtml(newVerse.ref)}</div>
+        </div>
+        <div class="empty" style="color:var(--gold); margin-top:8px;">✓ Added to library.</div>
+      `;
+      // Reset picker for next entry
+      document.getElementById('pickVerseStart').value = '';
+      document.getElementById('pickVerseEnd').value = '';
+      renderWorld();
+      return;
+    } catch (err) {
+      preview.innerHTML = `
+        <div class="empty" style="color:var(--accent); margin-bottom:10px;">ESV API failed: ${escapeHtml(err.message)}</div>
+        <div class="empty" style="font-size:12px;">Falling back to manual paste:</div>
+      `;
+      // Fall through to manual paste
+    }
+  }
+
+  // Manual paste fallback (no token, or API failed)
+  const youUrl = youVersionUrl(ref);
+  const manualWrap = document.createElement('div');
+  manualWrap.innerHTML = `
+    <div class="scripture-card" style="margin-top:8px;">
+      <div class="ref" style="text-align:left;">${escapeHtml(ref)}</div>
+    </div>
+    <a href="${youUrl}" target="_blank" rel="noopener" class="btn" style="display:block; text-align:center; margin-top:8px; text-decoration:none;">Open in YouVersion</a>
+    <label style="display:block; font-family:var(--mono); font-size:10px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink-faint); margin:14px 0 6px;">Paste verse text (optional)</label>
+    <textarea id="manualVerseText" style="width:100%; min-height:100px; background:var(--paper-deep); border:1px solid var(--rule); border-radius:3px; padding:12px 14px; font-family:var(--serif-body); font-size:15px; color:var(--ink); outline:none; font-style:italic;" placeholder="Paste the verse from YouVersion here, or leave blank and the card will be a reference-only bookmark"></textarea>
+    <button class="btn primary" style="width:100%; margin-top:10px;" onclick='savePickedVerse(${JSON.stringify(ref).replace(/'/g, "&apos;")})'>Save to library</button>
+  `;
+  preview.innerHTML = '';
+  preview.appendChild(manualWrap);
+}
+
+function savePickedVerse(ref) {
+  const text = document.getElementById('manualVerseText')?.value.trim() || '';
+  const newVerse = {
+    id: 'custom-' + uid(),
+    section: 'Custom',
+    ref: ref,
+    text: text || '(Tap to read in YouVersion)'
+  };
+  if (!state.customScriptures) state.customScriptures = [];
+  state.customScriptures.push(newVerse);
+  saveState();
+  document.getElementById('pickerPreview').innerHTML = '<div class="empty" style="color:var(--gold);">✓ Added to library.</div>';
+  document.getElementById('pickVerseStart').value = '';
+  document.getElementById('pickVerseEnd').value = '';
+  renderWorld();
+}
+
+// Legacy stub — no longer used directly but kept so any cached HTML doesn't crash
+function importScripture() { fetchPickedVerse(); }
+function saveImportedVerse(verse) {
+  if (!state.customScriptures) state.customScriptures = [];
+  state.customScriptures.push(verse);
+  saveState();
+  renderWorld();
+}
+
+function removeCustomScripture(id) {
+  if (!confirm('Remove this verse?')) return;
+  state.customScriptures = (state.customScriptures || []).filter(v => v.id !== id);
+  saveState();
+  renderWorld();
+}
+
+function saveEsvToken() {
+  const input = document.getElementById('esvToken');
+  const status = document.getElementById('esvTokenStatus');
+  const val = input.value.trim();
+  if (!val) {
+    state.esvApiToken = '';
+    saveState();
+    status.textContent = 'Token cleared. Picker will use manual paste mode.';
+    status.style.color = 'var(--ink-faint)';
+    return;
+  }
+  // Strip "Token " prefix if user pasted the full Authorization header value
+  state.esvApiToken = val.replace(/^Token\s+/i, '').trim();
+  saveState();
+  status.textContent = '✓ Token saved. The verse picker will now auto-fetch from ESV.';
+  status.style.color = 'var(--gold)';
+}
+
+function populateEsvTokenField() {
+  const input = document.getElementById('esvToken');
+  if (!input) return;
+  if (state.esvApiToken) {
+    input.value = state.esvApiToken.slice(0, 8) + '...' + state.esvApiToken.slice(-4);
+    input.dataset.masked = '1';
+    input.addEventListener('focus', () => {
+      if (input.dataset.masked) {
+        input.value = state.esvApiToken;
+        delete input.dataset.masked;
+      }
+    }, { once: true });
+  }
+}
+
+// ─── Prayer Reading Modal (works for all prayer types) ───
+let prayerModalCurrentHourId = null;
+
+function openPrayerModal(hour, resolved) {
+  if (!resolved) resolved = resolveSource(hour?.source || 'custom', hour);
+  prayerModalCurrentHourId = hour?.id || null;
+  const backdrop = document.getElementById('scriptureModalBackdrop');
+  const titleEl = document.getElementById('scrModalTitle');
+  const subEl = document.getElementById('scrModalSub');
+  const bodyEl = document.getElementById('scrModalBody');
+  const youLink = document.getElementById('scrModalYouVersion');
+  const prayedBtn = document.getElementById('scrModalPrayedBtn');
+
+  titleEl.textContent = hour?.title || 'Prayer';
+  subEl.textContent = resolved.label || hour?.source || '';
+
+  // Show/hide YouVersion link (only for scripture)
+  if (resolved.ref) {
+    youLink.href = youVersionUrl(resolved.ref);
+    youLink.style.display = 'block';
+  } else {
+    youLink.style.display = 'none';
+  }
+
+  // Prayed button
+  if (prayerModalCurrentHourId) {
+    prayedBtn.style.display = 'block';
+    if (isPrayed(prayerModalCurrentHourId)) {
+      prayedBtn.textContent = '✓ Prayed';
+      prayedBtn.disabled = true;
+      prayedBtn.style.opacity = '0.5';
+    } else {
+      prayedBtn.textContent = '✓ Mark as prayed';
+      prayedBtn.disabled = false;
+      prayedBtn.style.opacity = '1';
+    }
+  } else {
+    prayedBtn.style.display = 'none';
+  }
+
+  // Build the body content based on the prayer type
+  const bodyText = resolved.body || hour?.body || '';
+  if (resolved.ref) {
+    // Scripture — try cache/library first, then show text
+    showScriptureText(resolved.ref, bodyEl);
+  } else if (bodyText) {
+    // Format multiline content nicely
+    const formatted = escapeHtml(bodyText).replace(/\n/g, '<br>');
+    bodyEl.innerHTML = `<div style="font-family:var(--serif-display); font-size:17px; line-height:1.6; color:var(--ink); font-style:italic;">${formatted}</div>`;
+  } else {
+    bodyEl.innerHTML = '<div class="empty">No prayer content for this slot.</div>';
+  }
+
+  backdrop.classList.add('open');
+}
+
+// Backward-compat wrapper
+function openScriptureModal(ref, hourTitle, hourId) {
+  const hour = { id: hourId, title: hourTitle, source: 'scripture' };
+  const resolved = { ref, label: 'Scripture', body: '' };
+  openPrayerModal(hour, resolved);
+}
+
+async function showScriptureText(ref, bodyEl) {
+  if (!ref) { bodyEl.innerHTML = '<div class="empty">No reference.</div>'; return; }
+
+  // 1. Check proactive cache
+  ensureScriptureCache();
+  const cached = state.scriptureCache.entries[ref];
+  if (cached) {
+    bodyEl.innerHTML = `<div class="scripture-card" style="border:none; padding:0; background:none; box-shadow:none;"><div class="text" style="font-size:18px; line-height:1.65;">"${escapeHtml(cached)}"</div></div>`;
+    return;
+  }
+
+  // 2. Check built-in library
+  const pool = getFullScripturePool();
+  const builtin = pool.find(v => v.ref === ref);
+  if (builtin && builtin.text && !builtin.text.startsWith('(Tap')) {
+    bodyEl.innerHTML = `<div class="scripture-card" style="border:none; padding:0; background:none; box-shadow:none;"><div class="text" style="font-size:18px; line-height:1.65;">"${escapeHtml(builtin.text)}"</div></div>`;
+    return;
+  }
+
+  // 3. Try live fetch from ESV API
+  const token = (state.esvApiToken || '').trim();
+  if (token) {
+    bodyEl.innerHTML = '<div class="empty">Fetching from ESV...</div>';
+    try {
+      const text = await fetchEsvText(ref, token);
+      if (text) {
+        // Cache it for next time
+        state.scriptureCache.entries[ref] = text;
+        localStorage.setItem(STORE_KEY, JSON.stringify(state));
+        bodyEl.innerHTML = `<div class="scripture-card" style="border:none; padding:0; background:none; box-shadow:none;"><div class="text" style="font-size:18px; line-height:1.65;">"${escapeHtml(text)}"</div></div>`;
+        return;
+      }
+    } catch (e) {
+      console.warn('ESV fetch failed in modal:', e);
+    }
+  }
+
+  // 4. Fallback: reference only + YouVersion link
+  bodyEl.innerHTML = `
+    <div class="empty" style="margin-bottom:10px;">Could not load verse text.${!token ? ' Add an ESV API token in Settings for auto-fetch.' : ''}</div>
+    <div class="scripture-card" style="text-align:center;">
+      <div class="ref" style="text-align:center; font-size:16px;">${escapeHtml(ref)}</div>
+      <a href="${youVersionUrl(ref)}" target="_blank" rel="noopener" class="btn primary" style="display:block; margin-top:12px; text-decoration:none; text-align:center;">Read in YouVersion</a>
+    </div>
+  `;
+}
+
+function closeScriptureModal() {
+  document.getElementById('scriptureModalBackdrop').classList.remove('open');
+  prayerModalCurrentHourId = null;
+}
+
+function scriptureModalMarkPrayed() {
+  if (!prayerModalCurrentHourId) return;
+  togglePrayed(prayerModalCurrentHourId);
+  closeScriptureModal();
+  renderAll();
+}
+
+document.getElementById('scriptureModalBackdrop').onclick = (e) => {
+  if (e.target.id === 'scriptureModalBackdrop') closeScriptureModal();
+};
+
+// ─── ESV API helper ───
+async function fetchEsvText(ref, token) {
+  const url = 'https://api.esv.org/v3/passage/text/?q=' + encodeURIComponent(ref) +
+    '&include-headings=false&include-footnotes=false&include-verse-numbers=false' +
+    '&include-short-copyright=false&include-passage-references=false';
+  const res = await fetch(url, { headers: { 'Authorization': 'Token ' + token } });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  const passages = data.passages || [];
+  if (passages.length === 0 || !passages[0].trim()) return null;
+  return passages[0].trim().replace(/\s+/g, ' ');
+}
+
+// ─── Proactive Scripture Cache ───
+function ensureScriptureCache() {
+  if (!state.scriptureCache) state.scriptureCache = { date: '', entries: {} };
+  if (state.scriptureCache.date !== todayKey()) {
+    state.scriptureCache = { date: todayKey(), entries: {} };
+  }
+}
+
+async function proactivelyCacheScriptures() {
+  const token = (state.esvApiToken || '').trim();
+  ensureScriptureCache();
+
+  const pool = getFullScripturePool();
+  if (pool.length === 0) return;
+
+  // Collect all refs that scripture-linked slots will need today
+  const scriptureHours = state.hours.filter(h => h.enabled && h.source === 'scripture');
+  const refsToCache = new Set();
+
+  // Build a resolved-text map for ALL prayer types for the Edge Function
+  if (!state.resolvedScriptures) state.resolvedScriptures = { date: '', entries: {} };
+  if (state.resolvedScriptures.date !== todayKey()) {
+    state.resolvedScriptures = { date: todayKey(), entries: {} };
+  }
+
+  // Resolve every enabled prayer so the Edge Function has the content
+  state.hours.forEach(h => {
+    if (!h.enabled) return;
+    const resolved = resolveSource(h.source || 'custom', h);
+    state.resolvedScriptures.entries[h.id] = {
+      ref: resolved.ref || null,
+      text: resolved.body || h.body || '',
+      summary: resolved.summary || '',
+      title: h.title || 'Prayer',
+      label: resolved.label || '',
+      useModal: true
+    };
+  });
+
+  // Collect scripture refs for caching
+  scriptureHours.forEach(h => {
+    const picked = dailyPick(pool, 'scripture-' + h.id);
+    if (picked?.ref) refsToCache.add(picked.ref);
+  });
+
+  // Also cache the verse of the day
+  const votd = dailyPick(pool, 'verse-of-day');
+  if (votd?.ref) refsToCache.add(votd.ref);
+
+  // Fetch any that aren't already in the built-in library or cache
+  for (const ref of refsToCache) {
+    if (state.scriptureCache.entries[ref]) continue;
+    const builtin = pool.find(v => v.ref === ref && v.text && !v.text.startsWith('(Tap'));
+    if (builtin) {
+      state.scriptureCache.entries[ref] = builtin.text;
+      continue;
+    }
+    if (!token) continue;
+    try {
+      const text = await fetchEsvText(ref, token);
+      if (text) state.scriptureCache.entries[ref] = text;
+    } catch (e) {
+      console.warn('Proactive cache failed for', ref, e);
+    }
+  }
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+
+  // If sync is enabled, push the resolved scriptures so the server can use them
+  if (state.sync?.enabled) schedulePush();
+}
+
+// Prayer check-off helpers
+function ensurePrayedHoursDate() {
+  if (!state.prayedHours) state.prayedHours = { date: '', ids: [] };
+  if (state.prayedHours.date !== todayKey()) {
+    state.prayedHours = { date: todayKey(), ids: [] };
+    // Persist immediately so cloud sync doesn't overwrite with yesterday's data
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }
+}
+function isPrayed(hourId) {
+  ensurePrayedHoursDate();
+  return state.prayedHours.ids.includes(hourId);
+}
+function togglePrayed(hourId) {
+  ensurePrayedHoursDate();
+  const i = state.prayedHours.ids.indexOf(hourId);
+  if (i >= 0) state.prayedHours.ids.splice(i, 1);
+  else state.prayedHours.ids.push(hourId);
+  saveState();
+}
+
+// ─── Daily People Rotation ───
+// Generates a randomized daily selection of people to pray for, excluding
+// anyone prayed for in the last 7 days. Distributed into up to 4 time slots
+// between 8 AM and 11 PM. Regenerates each day at first render.
+
+const PEOPLE_ROTATION_WINDOW_START = 8;  // 8 AM
+const PEOPLE_ROTATION_WINDOW_END = 23;   // 11 PM
+const MAX_PEOPLE_SLOTS = 4;
+const PEOPLE_PER_SLOT_TARGET = 3;
+
+function seededShuffle(arr, seed) {
+  // Fisher-Yates with a seeded PRNG based on the daily seed
+  const out = [...arr];
+  let s = seed >>> 0;
+  const rand = () => {
+    s = Math.imul(s ^ (s >>> 15), 0x85ebca6b);
+    s = Math.imul(s ^ (s >>> 13), 0xc2b2ae35);
+    s ^= s >>> 16;
+    return (s >>> 0) / 4294967296;
+  };
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [out[i], out[j]] = [out[j], out[i]];
+  }
+  return out;
+}
+
+function computeDailyPeopleSlots() {
+  const people = state.people || [];
+  if (people.length === 0) return [];
+
+  const now = Date.now();
+  const sevenDaysMs = 7 * 86400000;
+
+  // Eligible: not prayed for in last 7 days
+  let eligible = people.filter(p => {
+    if (!p.lastPrayed) return true;
+    return (now - new Date(p.lastPrayed).getTime()) >= sevenDaysMs;
+  });
+
+  // Fallback: if the 7-day exclusion would leave an empty pool (e.g. fewer than
+  // 7 people, or a quiet week where everyone just got prayed for), use everyone
+  // but still sort by oldest-prayed-first so we don't just show the same people.
+  if (eligible.length === 0) {
+    eligible = [...people].sort((a, b) => (a.lastPrayed || '').localeCompare(b.lastPrayed || ''));
+  }
+
+  // Randomize stably for today
+  const shuffled = seededShuffle(eligible, dailySeed('people-daily'));
+
+  // How many to pick today: ceil(totalPeople / 7), capped by what's eligible
+  const targetForToday = Math.min(
+    Math.max(1, Math.ceil(people.length / 7)),
+    eligible.length
+  );
+  const todaysPicks = shuffled.slice(0, targetForToday);
+
+  // Distribute into slots: fewer, fuller slots when there are a lot of people
+  const slotCount = Math.min(
+    MAX_PEOPLE_SLOTS,
+    Math.max(1, Math.ceil(todaysPicks.length / PEOPLE_PER_SLOT_TARGET))
+  );
+
+  // Evenly divide picks across slots
+  const slots = Array.from({ length: slotCount }, () => []);
+  todaysPicks.forEach((person, idx) => {
+    slots[idx % slotCount].push(person);
+  });
+
+  // Assign times evenly across the window
+  const totalMinutes = (PEOPLE_ROTATION_WINDOW_END - PEOPLE_ROTATION_WINDOW_START) * 60;
+  const slotSpacing = slotCount === 1 ? 0 : totalMinutes / (slotCount - 1);
+
+  return slots.map((slotPeople, i) => {
+    let minutes;
+    if (slotCount === 1) {
+      // Single slot: center it in the window
+      minutes = PEOPLE_ROTATION_WINDOW_START * 60 + Math.floor(totalMinutes / 2);
+    } else {
+      minutes = PEOPLE_ROTATION_WINDOW_START * 60 + Math.round(i * slotSpacing);
+    }
+    const hh = Math.floor(minutes / 60);
+    const mm = minutes % 60;
+    const timeStr = String(hh).padStart(2, '0') + ':' + String(mm).padStart(2, '0');
+    return {
+      id: 'people-slot-' + todayKey() + '-' + i,
+      kind: 'people-slot',
+      time: timeStr,
+      title: slotPeople.length === 1
+        ? 'Pray for ' + slotPeople[0].name
+        : 'Pray for ' + slotPeople.map(p => p.name).join(', '),
+      people: slotPeople,
+      enabled: true
+    };
+  });
+}
+
+function markPeopleSlotPrayed(slotId) {
+  // Find the slot and update each person's lastPrayed timestamp
+  const slots = computeDailyPeopleSlots();
+  const slot = slots.find(s => s.id === slotId);
+  if (!slot) return;
+  const now = new Date().toISOString();
+  slot.people.forEach(slotPerson => {
+    const person = state.people.find(p => p.id === slotPerson.id);
+    if (person) person.lastPrayed = now;
+  });
+  togglePrayed(slotId); // also mark the slot as checked off
+  saveState();
+}
+
+function renderHours() {
+  const timedList = document.getElementById('hoursList');
+  const actionList = document.getElementById('actionsList');
+  const progressTimed = document.getElementById('dailyProgressTimed');
+  const progressAction = document.getElementById('dailyProgressAction');
+  if (!timedList || !actionList) return;
+
+  ensurePrayedHoursDate();
+
+  // Ensure all hours have a kind (migration safety)
+  state.hours.forEach(h => { if (!h.kind) h.kind = 'time'; });
+
+  const timedHours = state.hours.filter(h => h.kind === 'time' && h.time);
+  const actionHours = state.hours.filter(h => h.kind === 'event');
+  const peopleSlots = computeDailyPeopleSlots();
+
+  // Merge people slots into the timed display, sorted chronologically
+  const allTimedRows = [
+    ...timedHours.map(h => ({ ...h, _type: 'hour' })),
+    ...peopleSlots.map(s => ({ ...s, _type: 'people-slot' }))
+  ].sort((a, b) => minutesSinceMidnight(a.time) - minutesSinceMidnight(b.time));
+
+  const nowMin = nowMinutes();
+  const upcomingAll = allTimedRows.filter(h => h.enabled && minutesSinceMidnight(h.time) >= nowMin && !isPrayed(h.id));
+  const nextId = upcomingAll.length ? upcomingAll[0].id : null;
+
+  const eventLabels = {
+    'app-open': 'When I open Horae',
+    'app-open-morning': 'First morning open',
+    'return-after-hours': 'On return after 4+ hrs',
+    'person-stale': 'Someone overdue 7+ days'
+  };
+
+  const makePeopleSlotRow = (slot) => {
+    const prayed = isPrayed(slot.id);
+    const { main, ampm } = formatTime12(slot.time);
+    const hMin = minutesSinceMidnight(slot.time);
+    const isPast = hMin < nowMin;
+    const isNext = slot.id === nextId;
+    let cls = 'hour-item on people-slot-item';
+    if (isNext && !prayed) cls += ' now';
+    else if (isPast && !prayed) cls += ' past';
+    if (prayed) cls += ' prayed';
+
+    const peopleList = slot.people.map(p => {
+      const note = p.request ? ' <span class="slot-person-note">' + escapeHtml(p.request) + '</span>' : '';
+      return '<div class="slot-person"><span class="slot-person-name">' + escapeHtml(p.name) + '</span>' + note + '</div>';
+    }).join('');
+
+    const el = document.createElement('div');
+    el.className = cls;
+    el.innerHTML = `
+      <div class="prayed-check" data-prayed-slot="${slot.id}"></div>
+      <div class="time">${main}<span class="ampm">${ampm}</span></div>
+      <div class="body">
+        <h4>For the People</h4>
+        <div class="source-chip">Daily People</div>
+        <div class="slot-people">${peopleList}</div>
+      </div>
+      <div class="slot-spacer"></div>
+    `;
+    el.onclick = (e) => {
+      if (e.target.closest('[data-prayed-slot]')) {
+        markPeopleSlotPrayed(slot.id);
+        renderAll();
+      }
+      // Slots aren't editable — they're generated daily
+    };
+    return el;
+  };
+
+  const makeRow = (h) => {
+    if (h._type === 'people-slot') return makePeopleSlotRow(h);
+    const isEvent = h.kind === 'event';
+    const resolved = resolveSource(h.source || 'custom', h);
+    const displayBody = resolved.summary || resolved.body || h.body || '';
+    const sourceLabel = (h.source && h.source !== 'custom')
+      ? SOURCE_OPTIONS.find(s => s.value === h.source)?.label || h.source
+      : '';
+    const prayed = isPrayed(h.id);
+    const isScripture = h.source === 'scripture';
+    let cls = 'hour-item';
+    cls += h.enabled ? ' on' : ' off';
+    if (prayed) cls += ' prayed';
+
+    let timeHtml;
+    if (isEvent) {
+      timeHtml = `<div class="time" style="font-size:16px;">⚡<span class="ampm">${escapeHtml(eventLabels[h.event] || 'Event')}</span></div>`;
+    } else {
+      const hMin = minutesSinceMidnight(h.time);
+      const isPast = hMin < nowMin;
+      const isNext = h.id === nextId;
+      if (isNext && !prayed) cls += ' now';
+      else if (isPast && h.enabled && !prayed) cls += ' past';
+      const { main, ampm } = formatTime12(h.time);
+      timeHtml = `<div class="time">${main}<span class="ampm">${ampm}</span></div>`;
+    }
+
+    const el = document.createElement('div');
+    el.className = cls;
+    el.innerHTML = `
+      <div class="prayed-check" data-prayed="${h.id}"></div>
+      ${timeHtml}
+      <div class="body" data-body-tap="${h.id}">
+        <h4>${escapeHtml(h.title)}</h4>
+        ${sourceLabel ? `<div class="source-chip">${escapeHtml(sourceLabel)}</div>` : ''}
+        <p>${escapeHtml(displayBody)}</p>
+      </div>
+      <div style="display:flex; flex-direction:column; align-items:center; gap:6px;">
+        <div class="edit-pencil" data-edit="${h.id}" title="Edit">✎</div>
+        <div class="toggle-wrap" data-toggle="${h.id}">
+          <div class="toggle"></div>
+        </div>
+      </div>
+    `;
+    el.onclick = (e) => {
+      if (e.target.closest('[data-toggle]')) {
+        const orig = state.hours.find(x => x.id === h.id);
+        if (orig) { orig.enabled = !orig.enabled; }
+        saveState();
+        renderHours();
+        scheduleNextNotification();
+      } else if (e.target.closest('[data-prayed]')) {
+        togglePrayed(h.id);
+        renderHours();
+      } else if (e.target.closest('[data-edit]')) {
+        openModal('hour', h.id);
+      } else if (e.target.closest('[data-body-tap]')) {
+        // Open the prayer modal for all types
+        const resolvedForModal = resolveSource(h.source || 'custom', h);
+        openPrayerModal(h, resolvedForModal);
+      }
+    };
+    return el;
+  };
+
+  // Render timed (interleaved with people slots chronologically)
+  timedList.innerHTML = '';
+  if (allTimedRows.length === 0) {
+    timedList.innerHTML = '<div class="empty">No timed prayers yet. Add one below.</div>';
+  } else {
+    allTimedRows.forEach(row => timedList.appendChild(makeRow(row)));
+  }
+
+  // Render action-based
+  actionList.innerHTML = '';
+  if (actionHours.length === 0) {
+    actionList.innerHTML = '<div class="empty">No action prayers yet. Add one below.</div>';
+  } else {
+    actionHours.forEach(h => actionList.appendChild(makeRow(h)));
+  }
+
+  // Daily progress cards
+  const renderProgress = (el, items, kindLabel) => {
+    if (!el) return;
+    const enabled = items.filter(h => h.enabled !== false);
+    const prayedCount = enabled.filter(h => isPrayed(h.id)).length;
+    if (enabled.length === 0) { el.innerHTML = ''; return; }
+    el.innerHTML = `
+      <div class="daily-progress">
+        <div class="label">${kindLabel} prayed today</div>
+        <div class="count">${prayedCount}<span class="total"> / ${enabled.length}</span></div>
+      </div>
+    `;
+  };
+  renderProgress(progressTimed, [...timedHours, ...peopleSlots], 'Timed');
+  renderProgress(progressAction, actionHours, 'Action');
+
+  renderNotifStatus();
+}
+
+function renderTriggers() {
+  const list = document.getElementById('triggersList');
+  if (!list) return; // section removed — triggers now live alongside hours as action-kind
+}
+
+function renderNotifStatus() {
+  const banner = document.getElementById('notifBanner');
+  const statusEl = document.getElementById('notifStatus');
+  banner.innerHTML = '';
+
+  // Detect if we're running as an installed PWA (standalone mode)
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches ||
+                       window.navigator.standalone === true;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+  if (!('Notification' in window)) {
+    statusEl.textContent = 'Install Required';
+    statusEl.className = 'notif-status denied';
+    if (isIOS) {
+      banner.innerHTML = `<div class="notif-banner"><strong>Install to Home Screen First</strong>
+        On iPhone, Safari only enables notifications after you install Horae to your home screen. Here's the fix:
+        <ol style="margin:10px 0 0 20px; padding:0; font-style:normal; font-size:13px; color:var(--ink-soft); line-height:1.6;">
+          <li>Tap the <strong>Share</strong> button at the bottom of Safari (the square with an arrow)</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong></li>
+          <li>Confirm, then close Safari entirely</li>
+          <li>Open Horae from the new icon on your home screen</li>
+          <li>Come back to this tab — you'll see an "Enable Notifications" button</li>
+        </ol>
+        <p style="margin:10px 0 0; font-size:12px; color:var(--ink-faint);">Requires iOS 16.4 or later. Check Settings → General → About → Software Version.</p>
+      </div>`;
+    } else {
+      banner.innerHTML = `<div class="notif-banner"><strong>Notifications Unavailable</strong>Your browser doesn't support notifications in this context. Try opening Horae in Chrome, Edge, or Safari, and consider installing it to your home screen.</div>`;
+    }
+    return;
+  }
+
+  const perm = Notification.permission;
+  if (perm === 'granted') {
+    statusEl.textContent = 'On';
+    statusEl.className = 'notif-status granted';
+  } else if (perm === 'denied') {
+    statusEl.textContent = 'Blocked';
+    statusEl.className = 'notif-status denied';
+    banner.innerHTML = `<div class="notif-banner"><strong>Notifications Blocked</strong>You've blocked notifications for this site. On iPhone, open Settings → Notifications → find Horae → turn on Allow Notifications. On desktop, open your browser's site settings.</div>`;
+  } else {
+    statusEl.textContent = 'Off';
+    statusEl.className = 'notif-status';
+    const iosNote = isIOS && !isStandalone
+      ? '<br><em style="font-size:12px; color:var(--ink-faint);">Tip: for best reliability on iPhone, install Horae to your home screen first (Share → Add to Home Screen).</em>'
+      : '';
+    banner.innerHTML = `<div class="notif-banner"><strong>Enable Reminders</strong>Grant permission to receive prayer reminders at your scheduled hours.${iosNote}<button onclick="requestNotifPermission()">Enable Notifications</button></div>`;
+  }
+}
+
+async function requestNotifPermission() {
+  if (!('Notification' in window)) return;
+  try {
+    const result = await Notification.requestPermission();
+    if (result === 'granted') {
+      new Notification('Horae', {
+        body: 'Reminders are now active. Grace and peace to you.',
+        icon: 'icon-192.png', badge: 'icon-192.png'
+      });
+      scheduleNextNotification();
+    }
+    renderNotifStatus();
+  } catch (e) { console.warn(e); }
+}
+
+// Notification scheduling
+let notifTimer = null;
+function scheduleNextNotification() {
+  if (notifTimer) { clearTimeout(notifTimer); notifTimer = null; }
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+
+  // Collect all time-based things that should fire notifications
+  const manualHours = state.hours.filter(h => h.enabled && (h.kind || 'time') === 'time' && h.time);
+  const peopleSlots = computeDailyPeopleSlots();
+  const slotsAsNotif = peopleSlots.map(s => ({
+    id: s.id,
+    time: s.time,
+    title: s.title,
+    body: s.people.map(p => p.name + (p.request ? ' — ' + p.request : '')).join(' · '),
+    kind: 'time',
+    source: 'custom'
+  }));
+
+  const sorted = [...manualHours, ...slotsAsNotif]
+    .sort((a,b) => minutesSinceMidnight(a.time) - minutesSinceMidnight(b.time));
+  if (sorted.length === 0) return;
+
+  const nowMs = Date.now();
+  let nextHour = null, nextTime = null;
+
+  for (const h of sorted) {
+    const [hh, mm] = h.time.split(':').map(Number);
+    const t = new Date(); t.setHours(hh, mm, 0, 0);
+    if (t.getTime() > nowMs && !hasFiredToday(h.id)) {
+      nextHour = h; nextTime = t; break;
+    }
+  }
+
+  if (!nextHour) {
+    const first = sorted[0];
+    const [hh, mm] = first.time.split(':').map(Number);
+    const t = new Date(); t.setDate(t.getDate() + 1); t.setHours(hh, mm, 0, 0);
+    nextHour = first; nextTime = t;
+  }
+
+  const delay = Math.max(1000, nextTime.getTime() - nowMs);
+  const capped = Math.min(delay, 24 * 60 * 60 * 1000);
+
+  notifTimer = setTimeout(() => {
+    fireNotification(nextHour);
+    scheduleNextNotification();
+  }, capped);
+}
+
+function hasFiredToday(hourId) {
+  const key = 'horae_fired_' + todayKey();
+  try {
+    const fired = JSON.parse(localStorage.getItem(key) || '[]');
+    return fired.includes(hourId);
+  } catch { return false; }
+}
+function markFiredToday(hourId) {
+  const key = 'horae_fired_' + todayKey();
+  try {
+    const fired = JSON.parse(localStorage.getItem(key) || '[]');
+    if (!fired.includes(hourId)) fired.push(hourId);
+    localStorage.setItem(key, JSON.stringify(fired));
+  } catch {}
+  // Clean up old fired-day keys
+  const keysToRemove = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (k && k.startsWith('horae_fired_') && k !== key) keysToRemove.push(k);
+  }
+  keysToRemove.forEach(k => localStorage.removeItem(k));
+}
+
+function fireNotification(hour) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  // Kill-switch: if checked off for today, do not fire
+  if (isPrayed(hour.id)) { markFiredToday(hour.id); return; }
+
+  // If push notifications are enabled, the server-side Edge Function handles
+  // sending the notification. Don't also fire a local one — that causes duplicates.
+  if (state.pushSubscription) {
+    markFiredToday(hour.id);
+    return;
+  }
+
+  try {
+    const resolved = resolveSource(hour.source || 'custom', hour);
+    const body = resolved.summary || resolved.body || hour.body || '';
+    const opts = {
+      body: body,
+      icon: 'icon-192.png',
+      badge: 'icon-192.png',
+      tag: 'horae-' + hour.id,
+      requireInteraction: false,
+      data: {
+        openUrl: resolved.openUrl || null,
+        hourId: hour.id,
+        ref: resolved.ref || null,
+        hourTitle: hour.title || 'Scripture',
+        useModal: !!resolved.ref
+      }
+    };
+    const n = new Notification('Horae · ' + hour.title, opts);
+    n.onclick = () => {
+      window.focus(); n.close();
+      if (resolved.ref) { openScriptureModal(resolved.ref, hour.title, hour.id); }
+      else if (resolved.openUrl) { window.location.href = resolved.openUrl; }
+    };
+    markFiredToday(hour.id);
+  } catch (e) { console.warn(e); }
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) {
+    checkMissedAndReschedule();
+    checkEventTriggers();
+    renderHours();
+    if (state.sync?.enabled) pullFromCloud(true);
+  }
+});
+
+function checkMissedAndReschedule() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') {
+    scheduleNextNotification();
+    return;
+  }
+  const nowMin = nowMinutes();
+  for (const h of state.hours) {
+    if (!h.enabled) continue;
+    if ((h.kind || 'time') !== 'time' || !h.time) continue;
+    const hMin = minutesSinceMidnight(h.time);
+    if (hMin <= nowMin && nowMin - hMin < 5 && !hasFiredToday(h.id)) {
+      fireNotification(h);
+    }
+  }
+  scheduleNextNotification();
+}
+
+// Modal
+let modalKind = '';
+let editingId = null;
+
+function openModal(kind, id = null, defaultHourKind = null) {
+  modalKind = kind;
+  editingId = id;
+  const title = document.getElementById('modalTitle');
+  const sub = document.getElementById('modalSub');
+  const body = document.getElementById('modalBody');
+
+  if (kind === 'person') {
+    const p = id ? state.people.find(x => x.id === id) : {};
+    title.textContent = id ? 'Edit Person' : 'Add a Person';
+    sub.textContent = 'Someone to bring before the Lord';
+    body.innerHTML = `
+      <label>Name</label>
+      <input id="f-name" value="${escapeHtml(p?.name || '')}" placeholder="Their name" />
+      <label>What are you praying for them?</label>
+      <textarea id="f-request" placeholder="Specific requests, situations, needs...">${escapeHtml(p?.request || '')}</textarea>
+      <label>Tags (comma separated)</label>
+      <input id="f-tags" value="${escapeHtml((p?.tags||[]).join(', '))}" placeholder="family, health, salvation" />
+    `;
+  } else if (kind === 'request') {
+    const r = id ? state.requests.find(x => x.id === id) : {};
+    title.textContent = id ? 'Edit Petition' : 'Add a Petition';
+    sub.textContent = 'A specific request before God';
+    body.innerHTML = `
+      <label>Title</label>
+      <input id="f-title" value="${escapeHtml(r?.title || '')}" placeholder="What are you asking for?" />
+      <label>Details</label>
+      <textarea id="f-detail" placeholder="Expand on the situation...">${escapeHtml(r?.detail || '')}</textarea>
+      <label>
+        <input type="checkbox" id="f-urgent" ${r?.urgent ? 'checked' : ''} style="width:auto;margin-right:8px;vertical-align:middle;" />
+        Mark as urgent
+      </label>
+    `;
+  } else if (kind === 'hour') {
+    const h = id ? state.hours.find(x => x.id === id) : { time: '08:00', title: '', body: '', source: 'custom', kind: (defaultHourKind || 'time'), event: 'app-open', enabled: true };
+    if (!h.kind) h.kind = 'time'; // migration for existing hours
+    title.textContent = id ? 'Edit Prayer' : 'Add a Prayer';
+    sub.textContent = 'A moment to turn your heart upward';
+    const sourceOpts = SOURCE_OPTIONS.map(o =>
+      `<option value="${o.value}" ${(h.source||'custom') === o.value ? 'selected' : ''}>${o.label}</option>`
+    ).join('');
+    const eventOpts = [
+      { value: 'app-open',         label: 'When I open Horae' },
+      { value: 'app-open-morning', label: 'First time I open Horae in the morning (5–11am)' },
+      { value: 'return-after-hours', label: 'When I return after 4+ hours away' },
+      { value: 'person-stale',     label: 'When someone hasn\'t been prayed for in 7 days' }
+    ].map(o => `<option value="${o.value}" ${(h.event||'app-open') === o.value ? 'selected' : ''}>${o.label}</option>`).join('');
+    body.innerHTML = `
+      <label>Trigger type</label>
+      <div class="kind-toggle">
+        <button type="button" class="kind-btn ${h.kind === 'time' ? 'active' : ''}" data-kind="time">⏱ Time</button>
+        <button type="button" class="kind-btn ${h.kind === 'event' ? 'active' : ''}" data-kind="event">⚡ Action</button>
+      </div>
+
+      <div id="timeFields" style="display:${h.kind === 'time' ? 'block' : 'none'};">
+        <label>Time</label>
+        <input type="time" id="f-time" value="${h.time || '08:00'}" />
+      </div>
+
+      <div id="eventFields" style="display:${h.kind === 'event' ? 'block' : 'none'};">
+        <label>Event</label>
+        <select id="f-event">${eventOpts}</select>
+        <div style="font-size:12px; color:var(--ink-faint); font-style:italic; margin-top:6px; line-height:1.4;">
+          Action-based prayers fire when the condition is met, not on a schedule. No time-of-day notification is sent.
+        </div>
+      </div>
+
+      <label>Title</label>
+      <input id="f-title" value="${escapeHtml(h.title || '')}" placeholder="e.g. Before Exams" />
+      <label>Prayer content</label>
+      <select id="f-source">${sourceOpts}</select>
+      <div id="sourceHelp" style="font-size:12px; color:var(--ink-faint); font-style:italic; margin-top:6px;"></div>
+      <div id="customBodyWrap">
+        <label>Custom text</label>
+        <textarea id="f-body" placeholder="What to pray about...">${escapeHtml(h.body || '')}</textarea>
+      </div>
+      ${id ? `<div style="margin-top:14px;"><button class="action-btn" onclick="deleteHour('${id}')">Remove</button></div>` : ''}
+    `;
+    // Handle kind toggle
+    setTimeout(() => {
+      document.querySelectorAll('.kind-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.kind-btn').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          const k = btn.dataset.kind;
+          document.getElementById('timeFields').style.display = k === 'time' ? 'block' : 'none';
+          document.getElementById('eventFields').style.display = k === 'event' ? 'block' : 'none';
+        });
+      });
+    }, 0);
+    // Show/hide custom body based on source
+    const updateSourceUI = () => {
+      const v = document.getElementById('f-source').value;
+      const help = SOURCE_OPTIONS.find(o => o.value === v)?.desc || '';
+      document.getElementById('sourceHelp').textContent = help;
+      document.getElementById('customBodyWrap').style.display = v === 'custom' ? 'block' : 'none';
+    };
+    setTimeout(updateSourceUI, 0);
+    setTimeout(() => document.getElementById('f-source').addEventListener('change', updateSourceUI), 0);
+  } else if (kind === 'journal') {
+    const j = id ? state.journal.find(x => x.id === id) : {};
+    title.textContent = id ? 'Edit Entry' : 'New Journal Entry';
+    sub.textContent = 'A prayer written and remembered';
+    body.innerHTML = `
+      <label>Title</label>
+      <input id="f-title" value="${escapeHtml(j?.title || '')}" placeholder="e.g. For grandpa's healing" />
+      <label>Prayer</label>
+      <textarea id="f-body" style="min-height:160px;" placeholder="Write your prayer, reflection, or note...">${escapeHtml(j?.body || '')}</textarea>
+    `;
+  } else if (kind === 'sync') {
+    const s = state.sync || {};
+    title.textContent = 'Cloud Sync';
+    sub.textContent = 'Supabase credentials';
+    body.innerHTML = `
+      <div style="font-size:13px; color:var(--ink-soft); font-style:italic; line-height:1.5; margin-bottom:10px;">
+        Paste your Supabase project URL, publishable (or anon) key, and a user ID you choose. Use the same user ID on every device.
+      </div>
+      <label>Project URL</label>
+      <input id="f-url" value="${escapeHtml(s.url || '')}" placeholder="https://abcdefg.supabase.co" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <label>API Key</label>
+      <textarea id="f-key" placeholder="sb_publishable_... or eyJ..." style="min-height:60px; font-family:var(--mono); font-size:11px;" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">${escapeHtml(s.key || '')}</textarea>
+      <label>User ID (same on all devices)</label>
+      <input id="f-userid" value="${escapeHtml(s.userId || '')}" placeholder="e.g. kiaan-horae-7k3n9x2mpqw8" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" />
+      <div style="margin-top:16px; padding:12px; background:var(--paper-deep); border:1px solid var(--rule); border-radius:3px; font-size:12px; color:var(--ink-faint); line-height:1.5;">
+        <strong style="color:var(--accent); font-family:var(--mono); font-size:9px; letter-spacing:0.15em; text-transform:uppercase; display:block; margin-bottom:4px;">First time setup</strong>
+        On your <em>first device</em>, tap Save &amp; Seed to upload your current data. On <em>additional devices</em>, tap Save &amp; Pull to download the existing cloud data (this replaces local).
+      </div>
+      <div style="display:flex; gap:8px; margin-top:14px;">
+        <button class="btn" onclick="saveSyncConfig('seed')" style="flex:1;">Save &amp; Seed</button>
+        <button class="btn primary" onclick="saveSyncConfig('pull')" style="flex:1;">Save &amp; Pull</button>
+      </div>
+      ${s.enabled ? `<div style="margin-top:10px;"><button class="action-btn" onclick="disableSync()">Disable sync on this device</button></div>` : ''}
+    `;
+    // Hide default Save button since we have custom ones
+    setTimeout(() => {
+      document.getElementById('modalSave').style.display = 'none';
+    }, 0);
+  }
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modalBackdrop').classList.remove('open');
+  document.getElementById('modalSave').style.display = '';
+  editingId = null;
+}
+
+function deleteHour(id) {
+  if (!confirm('Remove this prayer hour?')) return;
+  state.hours = state.hours.filter(h => h.id !== id);
+  saveState();
+  closeModal();
+  renderHours();
+  scheduleNextNotification();
+}
+
+document.getElementById('modalSave').onclick = () => {
+  if (modalKind === 'person') {
+    const name = document.getElementById('f-name').value.trim();
+    if (!name) return;
+    const request = document.getElementById('f-request').value.trim();
+    const tags = document.getElementById('f-tags').value.split(',').map(t => t.trim()).filter(Boolean);
+    if (editingId) {
+      const p = state.people.find(x => x.id === editingId);
+      Object.assign(p, { name, request, tags });
+    } else {
+      state.people.push({ id: uid(), name, request, tags, lastPrayed: '', created: new Date().toISOString() });
+    }
+  } else if (modalKind === 'request') {
+    const title = document.getElementById('f-title').value.trim();
+    if (!title) return;
+    const detail = document.getElementById('f-detail').value.trim();
+    const urgent = document.getElementById('f-urgent').checked;
+    if (editingId) {
+      const r = state.requests.find(x => x.id === editingId);
+      Object.assign(r, { title, detail, urgent });
+    } else {
+      state.requests.push({ id: uid(), title, detail, urgent, answered: false, created: new Date().toISOString() });
+    }
+  } else if (modalKind === 'hour') {
+    const kind = document.querySelector('.kind-btn.active')?.dataset.kind || 'time';
+    const title = document.getElementById('f-title').value.trim();
+    const source = document.getElementById('f-source').value;
+    const bodyTxt = document.getElementById('f-body')?.value.trim() || '';
+    if (!title) return;
+    const payload = { title, source, body: bodyTxt, kind };
+    if (kind === 'time') {
+      const time = document.getElementById('f-time').value;
+      if (!time) return;
+      payload.time = time;
+      payload.event = null;
+    } else {
+      const event = document.getElementById('f-event').value;
+      payload.event = event;
+      payload.time = ''; // clear time for event-based
+    }
+    if (editingId) {
+      const h = state.hours.find(x => x.id === editingId);
+      Object.assign(h, payload);
+    } else {
+      state.hours.push({ id: uid(), ...payload, enabled: true });
+    }
+    scheduleNextNotification();
+  } else if (modalKind === 'journal') {
+    const title = document.getElementById('f-title').value.trim();
+    const bodyTxt = document.getElementById('f-body').value.trim();
+    if (!title && !bodyTxt) return;
+    if (!state.journal) state.journal = [];
+    if (editingId) {
+      const j = state.journal.find(x => x.id === editingId);
+      if (j) Object.assign(j, { title, body: bodyTxt });
+    } else {
+      state.journal.push({ id: uid(), title, body: bodyTxt, created: new Date().toISOString() });
+    }
+  }
+  saveState();
+  renderAll();
+  closeModal();
+};
+
+document.getElementById('modalBackdrop').onclick = (e) => {
+  if (e.target.id === 'modalBackdrop') closeModal();
+};
+
+document.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-act]');
+  if (!btn) return;
+  const act = btn.dataset.act;
+  const id = btn.dataset.id;
+  if (act === 'pray') {
+    const p = state.people.find(x => x.id === id);
+    if (p) { p.lastPrayed = new Date().toISOString(); saveState(); renderAll(); }
+  } else if (act === 'edit-person') {
+    openModal('person', id);
+  } else if (act === 'delete-person') {
+    if (confirm('Remove this person?')) {
+      state.people = state.people.filter(x => x.id !== id);
+      saveState(); renderAll();
+    }
+  } else if (act === 'answer') {
+    const r = state.requests.find(x => x.id === id);
+    if (r) { r.answered = true; r.answeredDate = new Date().toISOString(); saveState(); renderAll(); }
+  } else if (act === 'unanswer') {
+    const r = state.requests.find(x => x.id === id);
+    if (r) { r.answered = false; saveState(); renderAll(); }
+  } else if (act === 'delete-request') {
+    if (confirm('Remove this petition?')) {
+      state.requests = state.requests.filter(x => x.id !== id);
+      saveState(); renderAll();
+    }
+  } else if (act === 'edit-journal') {
+    openModal('journal', id);
+  } else if (act === 'delete-journal') {
+    if (confirm('Remove this journal entry?')) {
+      state.journal = (state.journal || []).filter(x => x.id !== id);
+      saveState(); renderAll();
+    }
+  }
+});
+
+document.querySelectorAll('.tab').forEach(tab => {
+  tab.onclick = () => {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('view-' + tab.dataset.view).classList.add('active');
+    window.scrollTo(0,0);
+    if (tab.dataset.view === 'hours') renderHours();
+  };
+});
+
+// Segmented control inside the Rule tab
+document.querySelectorAll('.seg-btn[data-seg]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.seg-btn[data-seg]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const target = btn.dataset.seg;
+    document.getElementById('sub-timed').style.display = target === 'timed' ? 'block' : 'none';
+    document.getElementById('sub-action').style.display = target === 'action' ? 'block' : 'none';
+    document.getElementById('sub-settings').style.display = target === 'settings' ? 'block' : 'none';
+    if (target === 'settings') {
+      populateEsvTokenField();
+      updatePushStatus();
+    }
+  };
+});
+
+// Segmented control inside the World tab
+document.querySelectorAll('.seg-btn[data-wseg]').forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll('.seg-btn[data-wseg]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const target = btn.dataset.wseg;
+    document.getElementById('wsub-nations').style.display = target === 'nations' ? 'block' : 'none';
+    document.getElementById('wsub-today').style.display = target === 'today' ? 'block' : 'none';
+    document.getElementById('wsub-library').style.display = target === 'library' ? 'block' : 'none';
+    document.getElementById('wsub-add').style.display = target === 'add' ? 'block' : 'none';
+    if (target === 'add') populateBookPicker();
+  };
+});
+
+function applyTheme() {
+  document.documentElement.setAttribute('data-theme', state.theme);
+  document.getElementById('themeToggle').textContent = state.theme === 'dark' ? '☀' : '☾';
+}
+document.getElementById('themeToggle').onclick = () => {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  saveState();
+  applyTheme();
+};
+
+// ─── Export / Import (cross-device sync via iCloud Drive) ───
+function exportData() {
+  const payload = {
+    version: 3,
+    exportedAt: new Date().toISOString(),
+    state: state
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'horae-backup-' + todayKey() + '.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function importData(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      const incoming = parsed.state || parsed;
+      if (!incoming || typeof incoming !== 'object') throw new Error('Invalid file');
+      if (!confirm('Import data? This will replace your current people, petitions, hours, journal, and settings.')) return;
+      const existingSync = state.sync; // preserve sync config across imports
+      state = { ...structuredClone(DEFAULT_STATE), ...incoming, sync: existingSync };
+      saveState();
+      applyTheme();
+      renderAll();
+      scheduleNextNotification();
+      alert('Import complete.');
+    } catch (err) {
+      alert('Could not read that file: ' + err.message);
+    }
+  };
+  reader.readAsText(file);
+  event.target.value = '';
+}
+
+// ─── Cloud Sync (Supabase) ───
+// Strategy: single row per user_id in `horae_state`. On every state change,
+// debounce-push the full state as JSON. On app load / visibility change, pull
+// the latest. Last-write-wins — simple and safe for single-user data.
+
+let pushTimer = null;
+let isPulling = false;
+
+function schedulePush() {
+  if (!state.sync?.enabled) return;
+  if (isPulling) return; // don't echo back a fresh pull
+  if (pushTimer) clearTimeout(pushTimer);
+  pushTimer = setTimeout(() => { pushToCloud(); }, 1500);
+}
+
+function syncHeaders() {
+  return {
+    'apikey': state.sync.key,
+    'Authorization': 'Bearer ' + state.sync.key,
+    'Content-Type': 'application/json',
+    'Prefer': 'resolution=merge-duplicates,return=minimal'
+  };
+}
+
+async function pushToCloud() {
+  if (!state.sync?.enabled || !state.sync.url || !state.sync.key || !state.sync.userId) return;
+  try {
+    const base = state.sync.url.replace(/\/$/, '');
+    // Build a sanitized copy without the sync block itself (don't sync the sync config)
+    const { sync, ...rest } = state;
+    const body = [{ user_id: state.sync.userId, data: rest, updated_at: new Date().toISOString() }];
+    const res = await fetch(base + '/rest/v1/horae_state?on_conflict=user_id', {
+      method: 'POST',
+      headers: syncHeaders(),
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error('HTTP ' + res.status + ': ' + errText);
+    }
+    state.sync.lastPushed = new Date().toISOString();
+    localStorage.setItem(STORE_KEY, JSON.stringify(state)); // save without re-triggering push
+    updateSyncStatus();
+  } catch (err) {
+    console.warn('Push failed:', err);
+    updateSyncStatus('Push failed: ' + err.message);
+  }
+}
+
+async function pullFromCloud(silent = false) {
+  if (!state.sync?.enabled || !state.sync.url || !state.sync.key || !state.sync.userId) return;
+  try {
+    isPulling = true;
+    const base = state.sync.url.replace(/\/$/, '');
+    const url = base + '/rest/v1/horae_state?user_id=eq.' + encodeURIComponent(state.sync.userId) + '&select=data,updated_at';
+    const res = await fetch(url, { headers: syncHeaders() });
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error('HTTP ' + res.status + ': ' + errText);
+    }
+    const rows = await res.json();
+    if (!rows || rows.length === 0) {
+      // No row yet — push our current state to seed it
+      isPulling = false;
+      await pushToCloud();
+      if (!silent) alert('Cloud row created. This device\'s data is now the source of truth.');
+      return;
+    }
+    const incoming = rows[0].data;
+    if (!incoming || typeof incoming !== 'object') throw new Error('Invalid cloud data');
+    const existingSync = state.sync;
+    state = { ...structuredClone(DEFAULT_STATE), ...incoming, sync: existingSync };
+    state.sync.lastPulled = new Date().toISOString();
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    applyTheme();
+    renderAll();
+    scheduleNextNotification();
+    updateSyncStatus();
+    if (!silent) alert('Pulled latest from cloud.');
+  } catch (err) {
+    console.warn('Pull failed:', err);
+    updateSyncStatus('Pull failed: ' + err.message);
+    if (!silent) alert('Pull failed: ' + err.message);
+  } finally {
+    isPulling = false;
+  }
+}
+
+async function syncNow() {
+  if (!state.sync?.enabled) {
+    alert('Configure Cloud Sync first.');
+    return;
+  }
+  await pullFromCloud(true);
+  await pushToCloud();
+  updateSyncStatus('Synced just now');
+}
+
+function updateSyncStatus(msg) {
+  const el = document.getElementById('syncStatus');
+  if (!el) return;
+  if (msg) { el.textContent = msg; return; }
+  if (!state.sync?.enabled) { el.textContent = 'Not configured'; return; }
+  const lp = state.sync.lastPushed;
+  if (lp) {
+    const d = new Date(lp);
+    const diff = Math.floor((Date.now() - d.getTime()) / 1000);
+    let rel;
+    if (diff < 10) rel = 'just now';
+    else if (diff < 60) rel = diff + 's ago';
+    else if (diff < 3600) rel = Math.floor(diff/60) + 'm ago';
+    else if (diff < 86400) rel = Math.floor(diff/3600) + 'h ago';
+    else rel = Math.floor(diff/86400) + 'd ago';
+    el.textContent = 'Synced ' + rel;
+  } else {
+    el.textContent = 'Configured, not yet synced';
+  }
+}
+
+function openSyncSettings() {
+  openModal('sync');
+}
+
+async function saveSyncConfig(mode) {
+  const url = document.getElementById('f-url').value.trim();
+  const key = document.getElementById('f-key').value.trim();
+  const userId = document.getElementById('f-userid').value.trim();
+  if (!url || !key || !userId) {
+    alert('All three fields are required.');
+    return;
+  }
+  if (!url.startsWith('https://') || !url.includes('.supabase.co')) {
+    alert('Project URL should look like https://abcdefg.supabase.co');
+    return;
+  }
+  state.sync = {
+    url, key, userId,
+    enabled: true,
+    lastPushed: state.sync?.lastPushed || '',
+    lastPulled: state.sync?.lastPulled || ''
+  };
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+
+  if (mode === 'seed') {
+    // Upload current local state as source of truth
+    try {
+      await pushToCloud();
+      closeModal();
+      renderAll();
+      alert('Saved. Your current data has been uploaded to the cloud.');
+    } catch (err) {
+      alert('Saved, but upload failed: ' + err.message);
+    }
+  } else {
+    // Pull from cloud — replaces local if a row exists
+    if (!confirm('This will replace your local data with whatever is in the cloud. Continue?')) {
+      return;
+    }
+    try {
+      await pullFromCloud(true);
+      closeModal();
+      renderAll();
+      alert('Saved and pulled latest from cloud.');
+    } catch (err) {
+      alert('Saved, but pull failed: ' + err.message);
+    }
+  }
+}
+
+function disableSync() {
+  if (!confirm('Stop syncing on this device? Your local data stays intact.')) return;
+  state.sync.enabled = false;
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  closeModal();
+  renderAll();
+}
+
+// ─── Event-based triggers ───
+function checkEventTriggers() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') {
+    state.lastAppOpen = new Date().toISOString();
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+    return;
+  }
+  const now = new Date();
+  const todayK = todayKey();
+  const nowMs = now.getTime();
+  const lastOpenMs = state.lastAppOpen ? new Date(state.lastAppOpen).getTime() : 0;
+  const hoursAway = lastOpenMs ? (nowMs - lastOpenMs) / 3600000 : 999;
+
+  // Update lastAppOpen FIRST, before processing triggers, so a second call
+  // within the same session doesn't see stale data and re-fire.
+  state.lastAppOpen = now.toISOString();
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+
+  // Only process event-kind hours. The legacy state.triggers array has been
+  // migrated into state.hours and should no longer be iterated (otherwise
+  // migrated entries fire twice — once from triggers, once from hours).
+  const eventItems = (state.hours || [])
+    .filter(h => h.enabled && h.kind === 'event')
+    .map(h => ({ ...h }));
+
+  let stateChanged = false;
+
+  for (const item of eventItems) {
+    if (item.event === 'app-open') {
+      // Rate-limited to once per hour
+      const lastFired = state['lastFired_' + item.id] || 0;
+      if (nowMs - lastFired > 60 * 60 * 1000) {
+        fireEventPrayer(item);
+        state['lastFired_' + item.id] = nowMs;
+        stateChanged = true;
+      }
+    } else if (item.event === 'app-open-morning') {
+      const h = now.getHours();
+      if (h >= 5 && h < 11 && state['lastMorningFired_' + item.id] !== todayK) {
+        fireEventPrayer(item);
+        state['lastMorningFired_' + item.id] = todayK;
+        stateChanged = true;
+      }
+    } else if (item.event === 'return-after-hours') {
+      // Only fire if actually away for 4+ hours AND not already fired for this gap.
+      // Track last-fired so we don't re-fire on every visibility change.
+      const lastFired = state['lastFired_' + item.id] || 0;
+      const hoursSinceFired = (nowMs - lastFired) / 3600000;
+      if (hoursAway >= 4 && hoursSinceFired >= 4) {
+        fireEventPrayer(item);
+        state['lastFired_' + item.id] = nowMs;
+        stateChanged = true;
+      }
+    } else if (item.event === 'person-stale') {
+      if (state['lastStaleFired_' + item.id] !== todayK && state.people?.length) {
+        const stale = state.people.find(p => {
+          if (!p.lastPrayed) return true;
+          const days = (nowMs - new Date(p.lastPrayed).getTime()) / 86400000;
+          return days >= 7;
+        });
+        if (stale) {
+          fireEventPrayer({ ...item, title: item.title + ' · ' + stale.name });
+          state['lastStaleFired_' + item.id] = todayK;
+          stateChanged = true;
+        }
+      }
+    }
+  }
+
+  if (stateChanged) localStorage.setItem(STORE_KEY, JSON.stringify(state));
+}
+
+function fireEventPrayer(item) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  // Kill-switch: if user has checked off this prayer for today, never fire again until tomorrow
+  if (isPrayed(item.id)) return;
+  try {
+    const resolved = resolveSource(item.source || 'custom', { body: item.note || item.body, time: '', id: item.id });
+    const body = resolved.summary || resolved.body || item.note || item.body || '';
+    const opts = {
+      body: body,
+      icon: 'icon-192.png',
+      badge: 'icon-192.png',
+      tag: 'horae-event-' + item.id,
+      requireInteraction: true,
+      data: {
+        openUrl: resolved.openUrl || null,
+        hourId: item.id,
+        ref: resolved.ref || null,
+        hourTitle: item.title || 'Action Prayer',
+        useModal: !!resolved.ref
+      }
+    };
+    // Event prayers always fire from page context (on app open), so direct
+    // Notification works reliably. SW notificationclick still catches taps.
+    const n = new Notification('Horae · ' + item.title, opts);
+    n.onclick = () => {
+      window.focus(); n.close();
+      if (resolved.ref) { openScriptureModal(resolved.ref, item.title, item.id); }
+      else if (resolved.openUrl) { window.location.href = resolved.openUrl; }
+    };
+  } catch (e) { console.warn(e); }
+}
+
+// ─── Web Push Subscription ───
+// Subscribes this device to receive push notifications from the Supabase
+// Edge Function. The subscription is stored in state.pushSubscription and
+// synced to Supabase so the server knows where to send pushes.
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = atob(base64);
+  return Uint8Array.from([...rawData].map(c => c.charCodeAt(0)));
+}
+
+async function subscribeToPush() {
+  if (!('serviceWorker' in navigator) || !('PushManager' in window)) {
+    alert('Push notifications are not supported in this browser. Install Horae to your home screen first.');
+    return;
+  }
+
+  try {
+    // Ensure notification permission
+    let perm = Notification.permission;
+    if (perm === 'default') {
+      perm = await Notification.requestPermission();
+    }
+    if (perm !== 'granted') {
+      alert('Notification permission is required for push notifications. Please allow notifications in your browser or device settings.');
+      return;
+    }
+
+    const reg = await navigator.serviceWorker.ready;
+
+    // Check for existing subscription
+    let subscription = await reg.pushManager.getSubscription();
+
+    if (!subscription) {
+      subscription = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+    }
+
+    // Store the subscription in state (syncs to Supabase automatically)
+    state.pushSubscription = subscription.toJSON();
+    saveState();
+
+    updatePushStatus('✓ Subscribed. Push notifications are active on this device.');
+    console.log('Push subscription:', JSON.stringify(state.pushSubscription));
+  } catch (err) {
+    console.error('Push subscription failed:', err);
+    updatePushStatus('Failed: ' + err.message);
+    alert('Push subscription failed: ' + err.message);
+  }
+}
+
+async function unsubscribeFromPush() {
+  try {
+    const reg = await navigator.serviceWorker.ready;
+    const subscription = await reg.pushManager.getSubscription();
+    if (subscription) {
+      await subscription.unsubscribe();
+    }
+    state.pushSubscription = null;
+    saveState();
+    updatePushStatus('Unsubscribed. Using local notifications only.');
+  } catch (err) {
+    console.error('Unsubscribe failed:', err);
+  }
+}
+
+function updatePushStatus(msg) {
+  const el = document.getElementById('pushStatus');
+  if (!el) return;
+  if (msg) { el.textContent = msg; return; }
+  if (state.pushSubscription) {
+    el.textContent = '✓ Active — push notifications will fire on schedule even when app is closed.';
+    el.style.color = 'var(--gold)';
+  } else {
+    el.textContent = 'Not subscribed. Notifications only fire when app is open.';
+    el.style.color = 'var(--ink-faint)';
+  }
+}
+
+function renderTodayVerseOfDay() {
+  const box = document.getElementById('todayVerseOfDay');
+  if (!box) return;
+  const pool = getFullScripturePool();
+  if (pool.length === 0) { box.innerHTML = '<div class="empty">No verses in library.</div>'; return; }
+  const verse = dailyPick(pool, 'verse-of-day');
+  const url = youVersionUrl(verse.ref);
+  box.innerHTML = `
+    <div class="scripture-card" style="cursor:pointer;" id="todayVotdCard">
+      <div class="text">"${escapeHtml(verse.text)}"</div>
+      <div class="ref">${escapeHtml(verse.ref)}</div>
+    </div>
+  `;
+  document.getElementById('todayVotdCard').onclick = () => {
+    openScriptureModal(verse.ref, 'Verse of the Day', null);
+  };
+}
+
+function renderAll() {
+  renderDate();
+  renderFocus();
+  renderStats();
+  renderActs();
+  renderTodayVerseOfDay();
+  renderTodayPeople();
+  renderTodayPetitions();
+  renderPeople();
+  renderRequests();
+  renderJournal();
+  renderWorld();
+  renderHours();
+}
+
+// ─── Restore flow for fresh installs ───
+function isEmptyState() {
+  // Consider state "empty" if there are no people, no custom hours beyond defaults,
+  // no journal entries, and no sync config — i.e. a genuinely fresh install
+  return (!state.people || state.people.length === 0) &&
+         (!state.journal || state.journal.length === 0) &&
+         (!state.sync || !state.sync.url);
+}
+
+function showRestoreModal() {
+  document.getElementById('restoreBackdrop').classList.add('open');
+}
+
+function skipRestore() {
+  document.getElementById('restoreBackdrop').classList.remove('open');
+  bootApp();
+}
+
+async function doRestore() {
+  const url = document.getElementById('restore-url').value.trim();
+  const key = document.getElementById('restore-key').value.trim();
+  const userId = document.getElementById('restore-userid').value.trim();
+  const status = document.getElementById('restoreStatus');
+
+  if (!url || !key || !userId) {
+    status.textContent = 'All three fields are required.';
+    status.style.color = 'var(--accent)';
+    return;
+  }
+
+  status.textContent = 'Restoring...';
+  status.style.color = 'var(--ink-faint)';
+
+  try {
+    const base = url.replace(/\/$/, '');
+    const headers = {
+      'apikey': key,
+      'Authorization': 'Bearer ' + key,
+      'Content-Type': 'application/json'
+    };
+
+    const res = await fetch(
+      base + '/rest/v1/horae_state?user_id=eq.' + encodeURIComponent(userId) + '&select=data,updated_at',
+      { headers }
+    );
+
+    if (!res.ok) throw new Error('HTTP ' + res.status + ': ' + (await res.text()));
+
+    const rows = await res.json();
+    if (!rows || rows.length === 0) {
+      status.textContent = 'No data found for that user ID. Check your credentials and try again.';
+      status.style.color = 'var(--accent)';
+      return;
+    }
+
+    const incoming = rows[0].data;
+    if (!incoming || typeof incoming !== 'object') throw new Error('Invalid data in cloud');
+
+    // Restore state with sync config
+    state = {
+      ...structuredClone(DEFAULT_STATE),
+      ...incoming,
+      sync: { url, key, userId, enabled: true, lastPushed: '', lastPulled: new Date().toISOString() }
+    };
+
+    // Store timezone
+    state.timezoneOffset = -(new Date().getTimezoneOffset() / 60);
+
+    saveState();
+    document.getElementById('restoreBackdrop').classList.remove('open');
+
+    // Auto-resubscribe to push
+    try { await subscribeToPush(); } catch(e) { console.warn('Auto push subscribe failed:', e); }
+
+    applyTheme();
+    renderAll();
+    scheduleNextNotification();
+
+    status.textContent = '✓ Restored!';
+    status.style.color = 'var(--gold)';
+  } catch (err) {
+    status.textContent = 'Failed: ' + err.message;
+    status.style.color = 'var(--accent)';
+  }
+}
+
+function bootApp() {
+  applyTheme();
+  renderAll();
+  checkMissedAndReschedule();
+  checkEventTriggers();
+
+  // Store timezone offset so the Edge Function knows local time
+  state.timezoneOffset = -(new Date().getTimezoneOffset() / 60);
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+
+  // Auto-pull on app load if sync is configured, THEN cache scriptures and push
+  if (state.sync?.enabled) {
+    pullFromCloud(true).then(() => {
+      updateSyncStatus();
+      // Now that we have the latest state, resolve scriptures and push back
+      proactivelyCacheScriptures();
+    });
+  } else {
+    // No sync — just cache locally
+    proactivelyCacheScriptures();
+  }
+
+  // Auto-resubscribe to push if sync is enabled but subscription is missing
+  if (state.sync?.enabled && !state.pushSubscription) {
+    subscribeToPush().catch(e => console.warn('Auto push resubscribe:', e));
+  }
+}
+
+// ─── App initialization ───
+if (isEmptyState()) {
+  // Fresh install — show restore option
+  applyTheme();
+  renderAll(); // Render the base UI behind the modal
+  showRestoreModal();
+} else {
+  bootApp();
+}
+
+// Refresh sync status display every 30s while app is open
+setInterval(() => {
+  if (state.sync?.enabled) updateSyncStatus();
+}, 30 * 1000);
+
+setInterval(() => {
+  if (document.getElementById('view-hours').classList.contains('active')) {
+    renderHours();
+  }
+}, 60 * 1000);
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+  navigator.serviceWorker.addEventListener('message', (e) => {
+    if (e.data?.type === 'open-scripture-modal') {
+      if (e.data.ref) {
+        openScriptureModal(e.data.ref, e.data.hourTitle, e.data.hourId);
+      } else if (e.data.hourId) {
+        // Non-scripture prayer — find the hour and open a general modal
+        const hour = state.hours.find(h => h.id === e.data.hourId);
+        if (hour) {
+          const resolved = resolveSource(hour.source || 'custom', hour);
+          openPrayerModal(hour, resolved);
+        }
+      }
+    } else if (e.data?.type === 'open-url' && e.data.url) {
+      window.location.href = e.data.url;
+    }
+  });
+}
+
+// Check if we were opened from a notification tap with prayer modal data
+if (window.location.hash.startsWith('#scripture=')) {
+  try {
+    const encoded = window.location.hash.slice('#scripture='.length);
+    const data = JSON.parse(decodeURIComponent(encoded));
+    setTimeout(() => {
+      if (data.ref) {
+        openScriptureModal(data.ref, data.hourTitle, data.hourId);
+      } else {
+        // Non-scripture prayer — find the hour and open a general modal
+        const hour = state.hours.find(h => h.id === data.hourId);
+        if (hour) {
+          const resolved = resolveSource(hour.source || 'custom', hour);
+          openPrayerModal(hour, resolved);
+        }
+      }
+    }, 500);
+    history.replaceState(null, '', window.location.pathname);
+  } catch (e) { console.warn('Failed to parse hash:', e); }
+}
+</script>
+</body>
+</html>

@@ -52,7 +52,7 @@ Kiaan Doolabh · kiaandoolabh@gmail.com · [github.com/KiaanDoolabh](https://git
 
 | Project | Tools | Summary | Repo |
 |---|---|---|---|
-| Horae: Prayer Companion PWA | JavaScript, Supabase, Deno, Web Push | Installable app that works offline, syncs across devices through Supabase, and sends scheduled push notifications from a server function. [Live demo](https://kiaandoolabh.github.io/horae-prayer-app/) | [↗](https://github.com/KiaanDoolabh/horae-prayer-app) |
+| [Horae: Prayer Companion PWA](Horae-Prayer-App) | JavaScript, Supabase, Deno, Web Push | Installable app that works offline, syncs across devices through Supabase, and sends scheduled push notifications from a server function. [Live demo](https://kiaandoolabh.github.io/horae-prayer-app/) | [↗](https://github.com/KiaanDoolabh/horae-prayer-app) |
 
 ---
 Team projects credit every teammate in their own README. See [AI-DISCLAIMER.md](AI-DISCLAIMER.md) for how AI tools were used.
