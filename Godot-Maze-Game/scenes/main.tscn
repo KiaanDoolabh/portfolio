@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://tev5hry2mpph"]
+
+[ext_resource type="PackedScene" uid="uid://chwntckfs0mcl" path="res://scenes/player.tscn" id="1_o5qli"]
+[ext_resource type="Script" uid="uid://bda4tmv3thowb" path="res://scripts/maze_generator.gd" id="2_0wfyh"]
+[ext_resource type="PackedScene" uid="uid://crui1ybwfcmp2" path="res://scenes/patrol_enemy.tscn" id="3_sugp2"]
+[ext_resource type="Script" uid="uid://m5f0v3xmdjth" path="res://scripts/collectible_manager.gd" id="4_cmgr"]
+[ext_resource type="PackedScene" path="res://scenes/collectible.tscn" id="5_coll"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_7dm0k"]
+size = Vector2(1152, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qcawh"]
+size = Vector2(20, 648)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_0xm2m"]
+size = Vector2(20, 648)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ig7tw"]
+size = Vector2(1152, 20)
+
+[node name="Main" type="Node2D" unique_id=1818027633]
+
+[node name="Perimeter" type="StaticBody2D" parent="." unique_id=910517275]
+
+[node name="TopWall" type="CollisionShape2D" parent="Perimeter" unique_id=1166420485]
+position = Vector2(576, 10)
+shape = SubResource("RectangleShape2D_7dm0k")
+
+[node name="LeftWall" type="CollisionShape2D" parent="Perimeter" unique_id=793609542]
+position = Vector2(10, 324)
+shape = SubResource("RectangleShape2D_qcawh")
+
+[node name="RigthWall" type="CollisionShape2D" parent="Perimeter" unique_id=920284979]
+position = Vector2(1142, 324)
+shape = SubResource("RectangleShape2D_0xm2m")
+
+[node name="BottomWall" type="CollisionShape2D" parent="Perimeter" unique_id=395762403]
+position = Vector2(576, 638)
+shape = SubResource("RectangleShape2D_ig7tw")
+
+[node name="WallVisual" type="Node2D" parent="." unique_id=1632880823]
+
+[node name="VisTop" type="ColorRect" parent="WallVisual" unique_id=1852356685]
+offset_right = 1152.0
+offset_bottom = 20.0
+color = Color(0, 0.07450981, 0.47843137, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="VisBottom" type="ColorRect" parent="WallVisual" unique_id=840952312]
+offset_top = 628.0
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0, 0.07450981, 0.47843137, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="VisLeft" type="ColorRect" parent="WallVisual" unique_id=227871797]
+offset_right = 20.0
+offset_bottom = 648.0
+color = Color(0, 0.07450981, 0.47843137, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="VisRight" type="ColorRect" parent="WallVisual" unique_id=1882559997]
+offset_left = 1132.0
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0, 0.07450981, 0.47843137, 1)
+metadata/_edit_use_anchors_ = true
+
+[node name="Player" parent="." unique_id=176705320 instance=ExtResource("1_o5qli")]
+position = Vector2(200, 200)
+
+[node name="MazeGenerator" type="Node2D" parent="." unique_id=533130225]
+script = ExtResource("2_0wfyh")
+patrol_scene = ExtResource("3_sugp2")
+
+[node name="CollectibleManager" type="Node2D" parent="." unique_id=1698200850]
+script = ExtResource("4_cmgr")
+collectible_scene = ExtResource("5_coll")
+maze_generator_path = NodePath("../MazeGenerator")
+counter_label_path = NodePath("../HUD/CountLabel")
+
+[node name="HUD" type="CanvasLayer" parent="." unique_id=1863154765]
+
+[node name="CountLabel" type="Label" parent="HUD" unique_id=1744956129]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 20.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 14
+text = "Collectibles: 0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="WinLabel" type="Label" parent="HUD" unique_id=1401263023]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -126.0
+offset_top = -224.0
+offset_right = 224.0
+offset_bottom = 51.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.18039216, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "LEVEL COMPLETE!"
+horizontal_alignment = 1
+vertical_alignment = 1

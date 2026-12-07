@@ -1,0 +1,51 @@
+[gd_scene format=3 uid="uid://detkwucu3fvff"]
+
+[ext_resource type="Script" uid="uid://dptb3ynluag0d" path="res://scenes/start_screen.gd" id="1_tx5wa"]
+
+[node name="StartScreen" type="Control" unique_id=1627592832]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_tx5wa")
+
+[node name="background" type="ColorRect" parent="." unique_id=1183143746]
+layout_mode = 1
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0, 0.07450981, 0.47843137, 1)
+
+[node name="ColorRect" type="ColorRect" parent="background" unique_id=422360844]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 60.0
+offset_right = 1052.0
+offset_bottom = 588.0
+color = Color(0.03137255, 0.1882353, 0.7254902, 1)
+
+[node name="Start_Control" type="VBoxContainer" parent="." unique_id=246783330]
+layout_mode = 1
+offset_left = 288.0
+offset_top = 144.0
+offset_right = 864.0
+offset_bottom = 480.0
+alignment = 1
+
+[node name="Title" type="Label" parent="Start_Control" unique_id=1463585640]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 32
+text = "Yep, it's a maze"
+horizontal_alignment = 1
+
+[node name="Play" type="Button" parent="Start_Control" unique_id=2050422307]
+layout_mode = 2
+offset_transform_enabled = true
+theme_override_font_sizes/font_size = 32
+text = "Play"
+
+[node name="Quit" type="Button" parent="Start_Control" unique_id=1082306071]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Quit"
+
+[connection signal="pressed" from="Start_Control/Play" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="Start_Control/Quit" to="." method="_on_quit_pressed"]

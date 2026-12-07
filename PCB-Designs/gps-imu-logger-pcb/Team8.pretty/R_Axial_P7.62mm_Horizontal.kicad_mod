@@ -1,0 +1,15 @@
+(footprint "R_Axial_P7.62mm_Horizontal"
+  (version 20221018) (generator pcbnew)
+  (layer "F.Cu")
+  (descr "Axial resistor 1/4 W, 7.62 mm pitch")
+  (attr through_hole)
+  (fp_text reference "REF**" (at 3.81 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp 4031fde7-fef4-4bb6-b73e-c6740846e6c0))
+  (fp_text value "R_Axial_P7.62mm_Horizontal" (at 3.81 2) (layer "F.Fab") hide (effects (font (size 1 1) (thickness 0.15))) (tstamp 355d05ad-157a-4802-a441-b41ebb31691f))
+  (fp_rect (start 1.66 -0.9) (end 5.96 0.9) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (tstamp aac54530-0956-4a9a-9b9a-09cb4f8bd0e5))
+  (fp_rect (start 1.66 -0.9) (end 5.96 0.9) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab") (tstamp 0f3df31a-4419-4f13-8f84-9743cb8130fa))
+  (fp_rect (start -1.05 -1.15) (end 8.67 1.15) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (tstamp 2b1d5480-2c17-4ec8-a929-75317afcbfb5))
+  (pad "1" thru_hole circle (at 0 0) (size 1.6 1.6) (drill 0.8) (layers "*.Cu" "*.Mask") (tstamp ca1768f2-7eb5-4ba6-835c-c14c80a1b467))
+  (pad "2" thru_hole circle (at 7.62 0) (size 1.6 1.6) (drill 0.8) (layers "*.Cu" "*.Mask") (tstamp 7f812a7d-77be-4def-beba-33d5df98d96d))
+  (model "${KIPRJMOD}/3dmodels/R_Axial_P7.62mm_Horizontal.step"
+    (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+)

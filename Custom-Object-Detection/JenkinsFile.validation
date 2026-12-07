@@ -1,0 +1,135 @@
+pipeline {
+    agent {label 'linux && cpu'}
+
+    parameters {
+        string(
+            name: 'GIT_BRANCH',
+            defaultValue: 'main',
+            description: 'Branch containing the validation scripts',
+            trim: true
+        )
+
+        string(
+            name: 'MODEL_JOB',
+            defaultValue: 'model-training-test',
+            description: 'Jenkins job supplying the model and dataset artifacts',
+            trim: true
+        )
+
+        string(
+            name: 'MODEL_BUILD',
+            defaultValue: 'lastSuccessfulBuild',
+            description: 'Training build number, or lastSuccessfulBuild',
+            trim: true
+        )
+    }
+
+    options {
+        skipDefaultCheckout()
+    }
+
+
+
+    stages {
+
+        stage('Checkout selected branch') {
+            steps{
+                git(
+                    branch: params.GIT_BRANCH,
+                    url: 'https://github.com/JeremiahYoungA/ECEN4273_P2.git'
+                )
+
+                echo "Validation code branch: ${params.GIT_BRANCH}"
+                echo "Model artifact job: ${params.MODEL_JOB}"
+            }
+        }
+        
+        stage('Prepare Python environment') {
+            steps {
+                sh '''
+                    python3 -m venv .venv
+
+                    .venv/bin/python -m pip install --no-cache-dir \
+                        "torch==2.14.1+cpu" torchvision \
+                        --index-url https://download.pytorch.org/whl/cpu
+
+                    .venv/bin/python -m pip install --no-cache-dir \
+                        ultralytics==8.4.191
+                '''
+            }
+        }
+
+        stage('Download trained model') {
+            steps {
+                // Remove old weights so they cannot mask a failed download.
+                sh 'rm -f models/best.pt'
+                sh 'rm -rf models/best_ncnn_model models/best_ncnn_model.tar.gz'
+                sh 'rm -rf datasets/coco'
+                sh 'rm -f models/coco-evaluation.tar.gz'
+                sh 'rm -f models/project-test.tar.gz'
+
+                copyArtifacts(
+                    projectName: params.MODEL_JOB,
+                    selector: specific(params.MODEL_BUILD),
+                    filter: '**/weights/best.pt,**/weights/best_ncnn_model.tar.gz,**/project-test.tar.gz',
+                    target: 'models',
+                    flatten: true,
+                    fingerprintArtifacts: true,
+                    resultVariableSuffix: 'TRAINING'
+                )
+
+                sh '''
+                    test -s models/best.pt
+                    test -s models/best_ncnn_model.tar.gz
+                    test -s models/project-test.tar.gz
+                    tar -xzf models/best_ncnn_model.tar.gz -C models
+                    test -d models/best_ncnn_model
+                    test_dir="$WORKSPACE/test-inputs/build-$BUILD_NUMBER"
+                    mkdir -p "$test_dir"
+                    tar -xzf models/project-test.tar.gz -C "$test_dir"
+                    sed -i 's|.*/|./images/test/|' "$test_dir/coco/test.txt"
+                    cp datasets/pi-test.yaml "$test_dir/data.yaml"
+                '''
+            }
+        }
+
+        stage('Verify model loads on Pi') {
+            steps {
+                sh '.venv/bin/python verify_model.py'
+            }
+        }
+
+        stage('Prepare NCNN runtime') {
+            steps {
+                sh '''
+                    .venv/bin/python -m pip install --no-cache-dir \
+                        ncnn
+
+                    test -d models/best_ncnn_model
+                '''
+            }
+
+        }
+
+        stage('Validate') {
+            steps {
+                sh '''
+                    .venv/bin/python -u validate.py \
+                        --model models/best_ncnn_model \
+                        --split test \
+                        --data "$WORKSPACE/test-inputs/build-$BUILD_NUMBER/data.yaml" \
+                        --output "$WORKSPACE/evaluation/build-$BUILD_NUMBER"
+                '''
+            }
+
+            post {
+                success {
+                    archiveArtifacts(
+                        artifacts: "evaluation/build-${env.BUILD_NUMBER}/**",
+                        fingerprint: true
+                    )
+                }
+            }
+        }
+    }
+}

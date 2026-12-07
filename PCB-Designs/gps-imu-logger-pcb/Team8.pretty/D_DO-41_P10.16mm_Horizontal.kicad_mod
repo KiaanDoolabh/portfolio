@@ -1,0 +1,18 @@
+(footprint "D_DO-41_P10.16mm_Horizontal"
+  (version 20221018) (generator pcbnew)
+  (layer "F.Cu")
+  (descr "Schottky diode DO-41 horizontal, 10.16 mm pitch (1N5817/1N5819), pad 1 = cathode")
+  (attr through_hole)
+  (fp_text reference "REF**" (at 5.08 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp 78c36b95-920a-4843-b519-46702a4ec005))
+  (fp_text value "D_DO-41_P10.16mm_Horizontal" (at 5.08 2.4) (layer "F.Fab") hide (effects (font (size 1 1) (thickness 0.15))) (tstamp 6529f206-f392-4be7-9cd6-a5845fcee4c4))
+  (fp_rect (start 2.48 -1.35) (end 7.68 1.35) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (tstamp 7ba09714-a40a-4cee-8238-bb2816cc11b9))
+  (fp_line (start 3.3 -1.35) (end 3.3 1.35) (stroke (width 0.3) (type solid)) (layer "F.SilkS") (tstamp e5c67fdc-c33f-4553-a6ac-5cf4f0cc584b))
+  (fp_line (start 1.4 0) (end 2.48 0) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (tstamp 724a82dc-1d7e-436a-8b5b-217cba8231fc))
+  (fp_line (start 7.68 0) (end 8.76 0) (stroke (width 0.12) (type solid)) (layer "F.SilkS") (tstamp 9c7003f2-8848-4d42-8122-2bc3c751922c))
+  (fp_rect (start 2.48 -1.35) (end 7.68 1.35) (stroke (width 0.1) (type solid)) (fill none) (layer "F.Fab") (tstamp a79f1580-1b42-465f-a03f-66b15a7ae298))
+  (fp_rect (start -1.25 -1.6) (end 11.41 1.6) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (tstamp 3b5a7150-677b-44e2-af91-e14641b1fd8a))
+  (pad "1" thru_hole rect (at 0 0) (size 2 2) (drill 1.1) (layers "*.Cu" "*.Mask") (pinfunction "K") (pintype "passive") (tstamp 60d83269-bd34-4f61-a647-a1522c756124))
+  (pad "2" thru_hole circle (at 10.16 0) (size 2 2) (drill 1.1) (layers "*.Cu" "*.Mask") (pinfunction "A") (pintype "passive") (tstamp 2624e5c3-3cd6-4942-aa17-c4898f978edf))
+  (model "${KIPRJMOD}/3dmodels/D_DO-41_P10.16mm_Horizontal.step"
+    (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+)

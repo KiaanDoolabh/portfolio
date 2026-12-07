@@ -1,0 +1,10 @@
+{
+    "name": "Seeds (B2/S)",
+    "states": 2,
+    "birth": [
+        2
+    ],
+    "survive": [],
+    "board_width": 50,
+    "board_height": 50
+}

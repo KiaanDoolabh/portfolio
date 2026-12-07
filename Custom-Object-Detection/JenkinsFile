@@ -1,0 +1,60 @@
+pipeline {
+    agent { label 'linux && cpu' }
+
+    stages {
+        stage('Verify Git checkout') {
+            steps {
+                sh '''
+                    whoami
+                    git log -1 --oneline
+                    ls
+                '''
+            }
+        }
+
+        stage('Verify compilation') {
+            steps {
+                sh '''
+                    python -m venv .venv
+                    .venv/bin/python -m pip install ruff
+                    .venv/bin/python -m ruff check \
+                        --select E9,F63,F7,F82 \
+                        **.py
+                '''
+            }
+        }
+
+        stage('Download trained model') {
+            steps {
+                copyArtifacts(
+                    projectName: 'model-training-test',
+                    selector: lastSuccessful(),
+                    filter: '**/weights/best.pt',
+                    target: 'models',
+                    flatten: true
+                )
+
+                sh 'test -s models/best.pt'
+            }
+        }
+    }
+
+    post {
+        success {
+            build(
+                job: '/model-validation-ci',
+                parameters: [
+                    string(
+                        name: 'GIT_BRANCH',
+                        value: env.GIT_BRANCH.replaceFirst('^origin/', '')
+                    ),
+                    string(
+                        name: 'MODEL_JOB',
+                        value: 'model-training-test'
+                    )
+                ],
+                wait: false
+            )
+        }
+    }
+}

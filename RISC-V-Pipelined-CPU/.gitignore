@@ -1,0 +1,23 @@
+# ModelSim / Questa
+work/
+transcript
+*.wlf
+vsim.dbg
+wlft*
+# Vivado generated output
+*.cache/
+*.runs/
+*.hw/
+*.ip_user_files/
+*.ipdefs/
+*.sim/
+*.gen/
+*.jou
+*.log
+.Xil/
+# OS
+.DS_Store
+Thumbs.db
+.claude/
+*.bak
+tcl_stacktrace.txt

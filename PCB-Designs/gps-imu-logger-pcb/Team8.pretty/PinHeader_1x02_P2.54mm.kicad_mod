@@ -1,0 +1,15 @@
+(footprint "PinHeader_1x02_P2.54mm"
+  (version 20221018) (generator pcbnew)
+  (layer "F.Cu")
+  (descr "1x2 0.1in header - off-board power switch (PowerBoost EN to GND = off)")
+  (attr through_hole)
+  (fp_text reference "REF**" (at 4.9 0) (layer "F.SilkS") (effects (font (size 0.8 0.8) (thickness 0.12))) (tstamp 5d6f0ae7-45a6-44d7-b401-346f6cf64dc4))
+  (fp_text value "PinHeader_1x02_P2.54mm" (at 1.27 2.4) (layer "F.Fab") hide (effects (font (size 1 1) (thickness 0.15))) (tstamp 2397158a-29da-4690-8340-244ada48fc03))
+  (fp_rect (start -1.27 -1.27) (end 3.81 1.27) (stroke (width 0.12) (type solid)) (fill none) (layer "F.SilkS") (tstamp 3b48d8b5-4090-4b06-8f77-8addcac6df3f))
+  (fp_text user "PWR SW" (at 1.27 -2) (layer "F.Fab") (effects (font (size 0.7 0.7) (thickness 0.1))) (tstamp 1952db68-4d17-46f8-8c66-898cf49eb26f))
+  (fp_rect (start -1.52 -1.52) (end 4.06 1.52) (stroke (width 0.05) (type solid)) (fill none) (layer "F.CrtYd") (tstamp f76a7db8-f108-48bc-acc5-5a8a181977c7))
+  (pad "1" thru_hole rect (at 0 0) (size 1.7 1.7) (drill 1) (layers "*.Cu" "*.Mask") (pinfunction "EN") (pintype "passive") (tstamp bb1a70ca-7c3c-4a35-8aeb-ecd5e14976f7))
+  (pad "2" thru_hole circle (at 2.54 0) (size 1.7 1.7) (drill 1) (layers "*.Cu" "*.Mask") (pinfunction "GND") (pintype "passive") (tstamp e9c3b458-5ab1-4ba8-9ab2-0259a2833bf0))
+  (model "${KIPRJMOD}/3dmodels/PinHeader_1x02_P2.54mm.step"
+    (offset (xyz 0 0 0)) (scale (xyz 1 1 1)) (rotate (xyz 0 0 0)))
+)

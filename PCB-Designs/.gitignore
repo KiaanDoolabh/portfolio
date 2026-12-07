@@ -1,0 +1,8 @@
+*-backups/
+fp-info-cache
+*.lck
+_autosave-*
+*.step.bak
+*_assembly.step
+.DS_Store
+Thumbs.db
