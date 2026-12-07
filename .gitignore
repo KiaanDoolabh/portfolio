@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.pyc
+# ModelSim / Questa
+work/
+transcript
+*.wlf
+vsim.dbg
+# Vivado generated output
+*.cache/
+*.runs/
+*.hw/
+*.ip_user_files/
+*.sim/
+*.gen/
+*.jou
+.Xil/
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.synctex.gz
+*.out
+# OS
+.DS_Store
+Thumbs.db

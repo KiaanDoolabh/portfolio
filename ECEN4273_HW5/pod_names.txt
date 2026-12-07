@@ -1,0 +1,2 @@
+Deleted Pod: web-6cbdc5c6-dppcd
+Replacement Pod: web-6cbdc5c6-g5wqc
